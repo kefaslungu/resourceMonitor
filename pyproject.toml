@@ -10,7 +10,7 @@ maintainers = [
 	{name = "Joseph Lee", email = "joseph.lee22590@gmail.com"},
 	{name = "Kefas Lungu", email = "jameskefaslungu@gmail.com"},
 ]
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.13,<3.16"
 classifiers = [
 	"Development Status :: 5 - Production/Stable",
 	"Intended Audience :: End Users/Desktop",
