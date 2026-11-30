@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en">
-<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/76d9ff71dad8b6715e0e569c5eca94865e6e8dc3/readme.md">
+<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/a84239b772fed260238f7db0e3378257ae8ec3e6/readme.md">
 <skeleton>
 # $(ID:4566d44d-44e5-4bf8-87b8-f29d4ecaaa03)
 
@@ -13,8 +13,8 @@ $(ID:4ba3b2ea-5e7e-4236-9e69-d99ce0e70168)
 $(ID:756f97fb-9153-48a2-83ca-6bc45c455fa1)
 
 * $(ID:395db72b-8f9d-47c1-bf4f-1e90480a3086)
-	* $(ID:4ef0636d-3d74-45da-91bc-ecb969978201)
-	* $(ID:a9786faf-0802-4175-bba8-ee88064789de)
+	* $(ID:7b30cef6-c71c-4be1-9e8b-38634774ffe0)
+	* $(ID:bb6e5a33-a3da-42a6-9bda-03f9756dc39c)
 
 $(ID:6dce0d2e-0d7f-4831-94d3-e1ca82992dd0)
 
@@ -47,7 +47,7 @@ $(ID:6afdbb36-1fa8-4498-99e0-3af26ac88091)
 
 $(ID:e9327550-14bc-4db7-a3f6-4a49af3979bd)
 
-* $(ID:5513ab24-019f-4b5a-9243-173637056e07)
+* $(ID:fec2dfbc-de29-49f1-a1bb-2fefb252622e)
 * $(ID:fcb20d26-f3e4-4087-9f64-d60e46d28ed7)
 * $(ID:095a4fbe-65eb-434e-874e-eb71c32c9394)
 * $(ID:ac429264-33c3-40e3-a5c5-413bdcad2c0c)
@@ -109,22 +109,22 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 <source>NVDA+Shift+E: enters the Resource Monitor command layer. There are two modes:</source>
 </segment>
 </unit>
-<unit id="4ef0636d-3d74-45da-91bc-ecb969978201">
+<unit id="7b30cef6-c71c-4be1-9e8b-38634774ffe0">
 <notes>
 <note appliesTo="source">line: 13</note>
 <note appliesTo="source">prefix: 	* </note>
 </notes>
 <segment>
-<source>Lock: pressing the layer entry command once will keep the layer mode active until the Escape key or a key not defined in the layer mode (see below) is pressed. Keys not defined in the layer mode will be passed to the application.</source>
+<source>Lock (high beep): pressing the layer entry command once will keep the layer mode active until the Escape key or a key not defined in the layer mode (see below) is pressed. Keys not defined in the layer mode will be passed to the application.</source>
 </segment>
 </unit>
-<unit id="a9786faf-0802-4175-bba8-ee88064789de">
+<unit id="bb6e5a33-a3da-42a6-9bda-03f9756dc39c">
 <notes>
 <note appliesTo="source">line: 14</note>
 <note appliesTo="source">prefix: 	* </note>
 </notes>
 <segment>
-<source>Report: performing a resource usage info command will announce the information and exit the layer mode. Press the layer entry command repeatedly to lock the layer mode.</source>
+<source>Report (low beep): performing a resource usage info command will announce the information and exit the layer mode. Press the layer entry command repeatedly to lock the layer mode.</source>
 </segment>
 </unit>
 <unit id="6dce0d2e-0d7f-4831-94d3-e1ca82992dd0">
@@ -330,13 +330,13 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 <source>You can configure the following settings from NVDA settings screen under Resource Monitor category:</source>
 </segment>
 </unit>
-<unit id="5513ab24-019f-4b5a-9243-173637056e07">
+<unit id="fec2dfbc-de29-49f1-a1bb-2fefb252622e">
 <notes>
 <note appliesTo="source">line: 47</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
-<source>Enter resource monitor layer when layer command is performed: select between once (default, lock the layer mode) or repeatedly (pressing once will anounce resource info once, press repeatedly to lock the layer mode).</source>
+<source>Lock Resource Monitor layer when the layer command is pressed: select between once (default, lock the layer mode) or repeatedly (pressing once will anounce resource info once, press repeatedly to lock the layer mode).</source>
 </segment>
 </unit>
 <unit id="fcb20d26-f3e4-4087-9f64-d60e46d28ed7">
