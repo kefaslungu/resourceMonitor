@@ -8,9 +8,9 @@
 
 Усі команди підтримують режим мовлення на вимогу.
 
-* NVDA+Shift+E: enters the Resource Monitor command layer. There are two modes:
-	* Lock: pressing the layer entry command once will keep the layer mode active until the Escape key or a key not defined in the layer mode (see below) is pressed. Keys not defined in the layer mode will be passed to the application.
-	* Report: performing a resource usage info command will announce the information and exit the layer mode. Press the layer entry command repeatedly to lock the layer mode.
+* NVDA+Shift+E: перехід до командного шару Монітора ресурсів. Є два режими:
+	* Lock (high beep): pressing the layer entry command once will keep the layer mode active until the Escape key or a key not defined in the layer mode (see below) is pressed. Keys not defined in the layer mode will be passed to the application.
+	* Report (low beep): performing a resource usage info command will announce the information and exit the layer mode. Press the layer entry command repeatedly to lock the layer mode.
 
 Для отримання інформації про використання окремих ресурсів доступні такі команди шару:
 
@@ -24,13 +24,13 @@
 * U: час безперебійної роботи системи
 * W: wi-fi (назва мережі (SSID), сила сигналу, режим безпеки або відсутність SSID, якщо його немає)
 
-You can also assign shortcuts to announce individual resource information without entering the layer first (go to NvDA menu/Preferences/Input gestures to assign custom commands).
+Ви також можете призначити комбінації клавіш для озвучування інформації про окремі ресурси без попереднього переходу до командного шару (щоб призначити власні команди, перейдіть до меню NvDA/Параметри/Жести вводу).
 
 ## Примітки про користування
 
 Цей додаток не замінює диспетчера завдань Windows чи інших програм, які надають інформацію про систему.  Також запам’ятайте:
 
-* Pressing resource commands twice or Control+NVDA+X will copy resource usage information to the clipboard (pressing Control+NVDA+X copies the last spoken resource information).
+* Подвійне натискання команд шару або комбінації клавіш Control+NVDA+X дозволить скопіювати інформацію про використання ресурсів у буфер обміну (натискання комбінації клавіш Control+NVDA+X скопіює інформацію про останній озвучений ресурс).
 * Інформацію про ресурси тепер неможливо скопіювати в буфер обміну, якщо додаток запущено на захищеному екрані.
 * Використання центрального процесора подано для логічних процесорів, а не для фізичних ядер. Це важливо для процесорів, які використовують Hyper-Threading, де кількість процесорів удвічі перевищує кількість ядер процесора. На деяких нових комп'ютерах не всі ядра процесора можуть мати увімкнений hyper-threading.
 * При інтенсивних діях на диску, таких як копіювання великих файлів, можливі затримки з отриманням інформації про використання диска.
@@ -41,9 +41,9 @@ You can also assign shortcuts to announce individual resource information withou
 
 ## Налаштування
 
-You can configure the following settings from NVDA settings screen under Resource Monitor category:
+Ви можете налаштувати такі параметри на екрані налаштувань NVDA в категорії «Монітор ресурсів»:
 
-* Enter resource monitor layer when layer command is performed: select between once (default, lock the layer mode) or repeatedly (pressing once will anounce resource info once, press repeatedly to lock the layer mode).
+* Lock Resource Monitor layer when the layer command is pressed: select between once (default, lock the layer mode) or repeatedly (pressing once will anounce resource info once, press repeatedly to lock the layer mode).
 * Одиниця вимірювання температури графічного процесора: виберіть одиницю вимірювання температури, яка вказується у інформації про графічний процесор (Цельсій або Фаренгейт).
 * Сповіщення про підключення/відключення Wi-Fi: виберіть, як NVDA має повідомляти про сповіщення про підключення/відключення Wi-Fi (вимкнено, повідомлення, звук, обидва).
 * Позначення обсягу пам'яті та дискового простору: виберіть спосіб показу обсягів оперативної пам'яті (RAM) та одиниць виміру дискового простору, таких як гігабайти та терабайти (початково встановлено альтернативний метод (КБ/МБ/...)).

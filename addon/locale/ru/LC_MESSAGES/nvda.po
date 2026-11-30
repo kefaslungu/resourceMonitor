@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nvdaaddons\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-11-27 20:25+0000\n"
-"PO-Revision-Date: 2026-11-27 20:28\n"
+"POT-Creation-Date: 2026-11-30 07:12+0000\n"
+"PO-Revision-Date: 2026-11-30 07:14\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
 "Language: ru_RU\n"
@@ -88,7 +88,7 @@ msgstr "Монитор ресурсов"
 
 #. Translators: Label for a combo box to select the Resource Monitor layer entry modekey presses.
 #: addon\globalPlugins\resourceMonitor\__init__.py:298
-msgid "Enter resource monitor &layer when layer command is performed:"
+msgid "Lock Resource Monitor &layer when the layer command is pressed:"
 msgstr ""
 
 #. Translators: Continuous mode (enter layer mode in one press, report resource info, press Escape to exit)
@@ -383,7 +383,7 @@ msgstr "Удобный монитор ресурсов, который позв�
 #. Brief changelog for this version
 #. Translators: what's new content for the add-on version to be shown in the add-on store
 #: buildVars.py:29
-msgid "* NVDA 2026.3 or later is required.\n"
+msgid "* NVDA 2026.3.2 or later is required.\n"
 "* Fully transitioned to Resource Monitor layer commands set. As a result, NVDA+Shift+number row commands are removed (individual resource info commands can be assigned from input gestures dialog).\n"
 "* Added a layer commands mode to let NVDA announce resource information and then immediately deactivate the layer. Pressing the layer entry command repeatedly will lock the layer mode as in previous add-on releases.\n"
 "* Added layer entry setting to configure behavior of layer mode locking (default behavior is to lock the layer mode when layer entry command is pressed once)."
