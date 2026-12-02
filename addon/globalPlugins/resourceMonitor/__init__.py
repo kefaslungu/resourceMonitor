@@ -34,7 +34,7 @@ try:
 except (OSError, AttributeError):
 	wlanapiAvailable = False
 import addonHandler
-from .gpu import BaseGpuProvider, getGpuProviders
+from .gpu import BaseGpuProvider, collectGpuTelemetry, getGpuProviders
 
 addonHandler.initTranslation()
 
@@ -824,33 +824,31 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ui.message(_("Failed to get the system's uptime."))
 
 	def _getGpuInfo(self) -> str:
-		hasProvider = False
-		hasFailure = False
-		for provider in self._gpuProviders:
-			telemetry = provider.collect()
-			if telemetry is None:
-				continue
-			hasProvider = True
-			if not telemetry:
-				hasFailure = True
-				continue
-			gpuInfoParts = []
-			for index, item in enumerate(telemetry, start=1):
+		telemetry = collectGpuTelemetry(self._gpuProviders)
+		if telemetry is None:
+			return _("No GPU information available.")
+		if not telemetry:
+			return _("Unable to get GPU information.")
+		gpuInfoParts = []
+		for index, item in enumerate(telemetry, start=1):
+			if item.temperature is None:
+				# Some GPU providers cannot report temperature.
 				gpuInfoParts.append(
-					_("GPU {gpuNumber}: usage {usage}%, temp {temperature}.").format(
+					# Translators: Shows GPU usage when temperature is unavailable (example: GPU 1: usage 10%.)
+					_("GPU {gpuNumber}: usage {usage}%.").format(
 						gpuNumber=index,
 						usage=item.utilization,
-						temperature=formatGpuTemperature(item.temperature),
 					)
 				)
-			if gpuInfoParts:
-				return " ".join(gpuInfoParts)
-			hasFailure = True
-		if not hasProvider:
-			return _("No GPU information available.")
-		if hasFailure:
-			return _("Unable to get GPU information.")
-		return _("No GPU data available.")
+				continue
+			gpuInfoParts.append(
+				_("GPU {gpuNumber}: usage {usage}%, temp {temperature}.").format(
+					gpuNumber=index,
+					usage=item.utilization,
+					temperature=formatGpuTemperature(item.temperature),
+				)
+			)
+		return " ".join(gpuInfoParts)
 
 	@scriptHandler.script(
 		# Translators: Input help mode message about GPU usage and temperature command.
@@ -878,36 +876,26 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			api.copyToClip(info, notify=True)
 
 	def _getGpuMemoryInfo(self) -> str:
-		hasProvider = False
-		hasFailure = False
-		for provider in self._gpuProviders:
-			telemetry = provider.collect()
-			if telemetry is None:
-				continue
-			hasProvider = True
-			if not telemetry:
-				hasFailure = True
-				continue
-			gpuMemoryParts = []
-			for index, item in enumerate(telemetry, start=1):
-				memoryInfo = formatGpuMemory(item.memoryUsed, item.memoryTotal)
-				if not memoryInfo:
-					continue
-				gpuMemoryParts.append(
-					# Translators: Shows GPU memory usage (example: GPU 1: 2.00 GB of 8.00 GB used (25%)).
-					_("GPU {gpuNumber}: {memoryInfo}.").format(
-						gpuNumber=index,
-						memoryInfo=memoryInfo,
-					)
-				)
-			if gpuMemoryParts:
-				return " ".join(gpuMemoryParts)
-			hasFailure = True
-		if not hasProvider:
+		telemetry = collectGpuTelemetry(self._gpuProviders)
+		if telemetry is None:
 			return _("No GPU information available.")
-		if hasFailure:
+		if not telemetry:
 			return _("Unable to get GPU memory information.")
-		return _("No GPU data available.")
+		gpuMemoryParts = []
+		for index, item in enumerate(telemetry, start=1):
+			memoryInfo = formatGpuMemory(item.memoryUsed, item.memoryTotal)
+			if not memoryInfo:
+				continue
+			gpuMemoryParts.append(
+				# Translators: Shows GPU memory usage (example: GPU 1: 2.00 GB of 8.00 GB used (25%)).
+				_("GPU {gpuNumber}: {memoryInfo}.").format(
+					gpuNumber=index,
+					memoryInfo=memoryInfo,
+				)
+			)
+		if not gpuMemoryParts:
+			return _("No GPU data available.")
+		return " ".join(gpuMemoryParts)
 
 	@scriptHandler.script(
 		# Translators: Input help mode message about GPU memory (VRAM) command.

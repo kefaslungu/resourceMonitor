@@ -6,16 +6,23 @@ from typing import override
 import os
 import os.path
 import shutil
+import re
 import subprocess
+import time
+import ctypes
+from ctypes import wintypes
 from dataclasses import dataclass
 
 
 @dataclass
 class GpuTelemetry:
 	utilization: str
-	temperature: str
+	# None when the provider cannot read temperature (for example, the generic WDDM provider).
+	temperature: str | None
 	memoryUsed: str
 	memoryTotal: str
+	# PCI vendor ID, used to avoid listing one GPU through two providers.
+	vendorId: int = 0
 
 
 # Prevents a conhost.exe console window from flashing on screen when running
@@ -24,8 +31,15 @@ class GpuTelemetry:
 _CREATE_NO_WINDOW = 0x08000000
 
 
+_NVIDIA_VENDOR_ID = 0x10DE
+
+
 class BaseGpuProvider:
-	def collect(self) -> list[GpuTelemetry] | None:
+	def collect(self, excludeVendors: frozenset[int]) -> list[GpuTelemetry] | None:
+		"""Returns telemetry, or None if unavailable.
+
+		Providers may skip GPUs (and the work to read them) whose vendor ID is in excludeVendors.
+		"""
 		raise NotImplementedError
 
 
@@ -77,7 +91,9 @@ class NvidiaGpuProvider(BaseGpuProvider):
 		return None
 
 	@override
-	def collect(self) -> list[GpuTelemetry] | None:
+	def collect(self, excludeVendors: frozenset[int]) -> list[GpuTelemetry] | None:
+		if _NVIDIA_VENDOR_ID in excludeVendors:
+			return []
 		if not self._nvidiaSmiPathResolved:
 			self._nvidiaSmiPath = self._findNvidiaSmiPath()
 			self._nvidiaSmiPathResolved = True
@@ -113,10 +129,268 @@ class NvidiaGpuProvider(BaseGpuProvider):
 					# nvidia-smi reports memory.used/memory.total in MiB when "nounits" is requested.
 					memoryUsed=gpuData[2],
 					memoryTotal=gpuData[3],
+					vendorId=_NVIDIA_VENDOR_ID,
 				)
 			)
 		return items
 
 
+# Generic provider for any WDDM 2.0+ GPU (Intel, AMD, Qualcomm, integrated or discrete).
+# Utilization and memory in use come from Windows performance counters (PDH),
+# total memory comes from DXGI. Temperature is not available in a vendor-neutral way.
+
+_PDH_FMT_DOUBLE = 0x00000200
+_PDH_MORE_DATA = 0x800007D2
+_PDH_CSTATUS_VALID_DATA = 0
+_PDH_CSTATUS_NEW_DATA = 1
+_DXGI_ADAPTER_FLAG_SOFTWARE = 2
+# Adapters with less dedicated memory than this (typically integrated GPUs) are reported
+# against shared system memory instead.
+_MIN_DEDICATED_BYTES = 512 * 1024 * 1024
+# Utilization counters are rates, so two samples this far apart are needed.
+_SAMPLE_INTERVAL = 0.2
+
+_luidPattern = re.compile(r"luid_0x([0-9a-fA-F]+)_0x([0-9a-fA-F]+)")
+_enginePattern = re.compile(r"luid_0x([0-9a-fA-F]+)_0x([0-9a-fA-F]+)_phys_(\d+)_eng_(\d+)_engtype_(.+)$")
+
+
+class _PdhCounterValue(ctypes.Structure):
+	_fields_ = [("CStatus", wintypes.DWORD), ("doubleValue", ctypes.c_double)]
+
+
+class _PdhCounterValueItem(ctypes.Structure):
+	_fields_ = [("szName", wintypes.LPWSTR), ("FmtValue", _PdhCounterValue)]
+
+
+class _DxgiAdapterDesc1(ctypes.Structure):
+	_fields_ = [
+		("Description", ctypes.c_wchar * 128),
+		("VendorId", wintypes.UINT),
+		("DeviceId", wintypes.UINT),
+		("SubSysId", wintypes.UINT),
+		("Revision", wintypes.UINT),
+		("DedicatedVideoMemory", ctypes.c_size_t),
+		("DedicatedSystemMemory", ctypes.c_size_t),
+		("SharedSystemMemory", ctypes.c_size_t),
+		("LuidLow", wintypes.DWORD),
+		("LuidHigh", wintypes.LONG),
+		("Flags", wintypes.UINT),
+	]
+
+
+@dataclass
+class _AdapterInfo:
+	luid: tuple[int, int]
+	vendorId: int
+	dedicatedBytes: int
+	sharedBytes: int
+
+
+def _vtableCall(obj: ctypes.c_void_p, index: int, argTypes: tuple[type, ...], *args: object) -> int:
+	vtable = ctypes.cast(obj, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+	function = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, *argTypes)(vtable[index])
+	return function(obj, *args)
+
+
+def _enumerateDxgiAdapters() -> list[_AdapterInfo]:
+	adapters: list[_AdapterInfo] = []
+	try:
+		dxgi = ctypes.WinDLL("dxgi")
+		iid = (ctypes.c_byte * 16)()
+		ctypes.oledll.ole32.IIDFromString("{770aae78-f26f-4dba-a829-253c83d1b387}", iid)
+		factory = ctypes.c_void_p()
+		if dxgi.CreateDXGIFactory1(ctypes.byref(iid), ctypes.byref(factory)) != 0:
+			return adapters
+	except (OSError, AttributeError):
+		return adapters
+	try:
+		index = 0
+		while True:
+			adapter = ctypes.c_void_p()
+			# IDXGIFactory1::EnumAdapters1 is vtable slot 12.
+			if _vtableCall(
+				factory, 12, (wintypes.UINT, ctypes.POINTER(ctypes.c_void_p)), index, ctypes.byref(adapter)
+			) != 0:
+				break
+			index += 1
+			try:
+				desc = _DxgiAdapterDesc1()
+				# IDXGIAdapter1::GetDesc1 is vtable slot 10.
+				if _vtableCall(adapter, 10, (ctypes.POINTER(_DxgiAdapterDesc1),), ctypes.byref(desc)) != 0:
+					continue
+				if desc.Flags & _DXGI_ADAPTER_FLAG_SOFTWARE:
+					continue
+				adapters.append(
+					_AdapterInfo(
+						luid=(desc.LuidHigh & 0xFFFFFFFF, desc.LuidLow),
+						vendorId=desc.VendorId,
+						dedicatedBytes=desc.DedicatedVideoMemory,
+						sharedBytes=desc.SharedSystemMemory,
+					)
+				)
+			finally:
+				_ = _vtableCall(adapter, 2, ())  # IUnknown::Release
+	finally:
+		_ = _vtableCall(factory, 2, ())
+	return adapters
+
+
+class WddmGpuProvider(BaseGpuProvider):
+	def __init__(self):
+		super().__init__()
+		self._adapters: list[_AdapterInfo] | None = None
+
+	@staticmethod
+	def _readCounter(counter: ctypes.c_void_p) -> list[tuple[str, float]]:
+		pdh = ctypes.windll.pdh
+		bufferSize = wintypes.DWORD(0)
+		itemCount = wintypes.DWORD(0)
+		status = pdh.PdhGetFormattedCounterArrayW(
+			counter, _PDH_FMT_DOUBLE, ctypes.byref(bufferSize), ctypes.byref(itemCount), None
+		)
+		if (status & 0xFFFFFFFF) != _PDH_MORE_DATA:
+			return []
+		buffer = ctypes.create_string_buffer(bufferSize.value)
+		status = pdh.PdhGetFormattedCounterArrayW(
+			counter, _PDH_FMT_DOUBLE, ctypes.byref(bufferSize), ctypes.byref(itemCount), buffer
+		)
+		if status != 0:
+			return []
+		items = ctypes.cast(buffer, ctypes.POINTER(_PdhCounterValueItem))
+		values = []
+		for i in range(itemCount.value):
+			item = items[i]
+			if item.FmtValue.CStatus in (_PDH_CSTATUS_VALID_DATA, _PDH_CSTATUS_NEW_DATA):
+				values.append((item.szName, item.FmtValue.doubleValue))
+		return values
+
+	def _sample(
+		self,
+	) -> tuple[list[tuple[str, float]], list[tuple[str, float]], list[tuple[str, float]]] | None:
+		"""Returns (engine, dedicated usage, shared usage) counter values, or None if unsupported."""
+		pdh = ctypes.windll.pdh
+		query = ctypes.c_void_p()
+		if pdh.PdhOpenQueryW(None, 0, ctypes.byref(query)) != 0:
+			return None
+		try:
+			counters = []
+			for path in (
+				r"\GPU Engine(*)\Utilization Percentage",
+				r"\GPU Adapter Memory(*)\Dedicated Usage",
+				r"\GPU Adapter Memory(*)\Shared Usage",
+			):
+				counter = ctypes.c_void_p()
+				if pdh.PdhAddEnglishCounterW(query, path, 0, ctypes.byref(counter)) != 0:
+					return None
+				counters.append(counter)
+			pdh.PdhCollectQueryData(query)
+			time.sleep(_SAMPLE_INTERVAL)
+			if pdh.PdhCollectQueryData(query) != 0:
+				return None
+			return (
+				self._readCounter(counters[0]),
+				self._readCounter(counters[1]),
+				self._readCounter(counters[2]),
+			)
+		finally:
+			pdh.PdhCloseQuery(query)
+
+	@staticmethod
+	def _luidOf(instanceName: str) -> tuple[int, int] | None:
+		match = _luidPattern.search(instanceName)
+		if not match:
+			return None
+		return (int(match.group(1), 16), int(match.group(2), 16))
+
+	@override
+	def collect(self, excludeVendors: frozenset[int]) -> list[GpuTelemetry] | None:
+		if self._adapters is None:
+			self._adapters = _enumerateDxgiAdapters()
+		if self._adapters and all(a.vendorId in excludeVendors for a in self._adapters):
+			# Everything here is already reported by another provider; skip the (slow) sampling.
+			return []
+		try:
+			sample = self._sample()
+		except (OSError, AttributeError):
+			return None
+		if sample is None:
+			return None
+		engineValues, dedicatedValues, sharedValues = sample
+		# Sum usage of every process on the same engine, then report the busiest engine
+		# (this is what Task Manager shows for an adapter).
+		engineTotals: dict[tuple[int, int], dict[tuple[str, str], float]] = {}
+		for name, value in engineValues:
+			match = _enginePattern.search(name)
+			if not match:
+				continue
+			luid = (int(match.group(1), 16), int(match.group(2), 16))
+			engineKey = (match.group(3) + "_" + match.group(4), match.group(5))
+			engines = engineTotals.setdefault(luid, {})
+			engines[engineKey] = engines.get(engineKey, 0.0) + value
+		dedicatedUsage: dict[tuple[int, int], float] = {}
+		for name, value in dedicatedValues:
+			luid = self._luidOf(name)
+			if luid:
+				dedicatedUsage[luid] = value
+		sharedUsage: dict[tuple[int, int], float] = {}
+		for name, value in sharedValues:
+			luid = self._luidOf(name)
+			if luid:
+				sharedUsage[luid] = value
+		adapters = [a for a in self._adapters if a.vendorId not in excludeVendors]
+		if not self._adapters:
+			# DXGI unavailable: report utilization only, memory total is unknown.
+			adapters = [_AdapterInfo(luid, 0, 0, 0) for luid in engineTotals]
+		mib = 1024.0 * 1024.0
+		items: list[GpuTelemetry] = []
+		for adapter in adapters:
+			engines = engineTotals.get(adapter.luid)
+			if engines is None and adapter.luid not in dedicatedUsage:
+				# Windows reports nothing for this adapter (for example, a powered-off discrete GPU).
+				continue
+			utilization = min(100.0, max(engines.values())) if engines else 0.0
+			if adapter.dedicatedBytes >= _MIN_DEDICATED_BYTES:
+				usedBytes = dedicatedUsage.get(adapter.luid, 0.0)
+				totalBytes = adapter.dedicatedBytes
+			else:
+				usedBytes = sharedUsage.get(adapter.luid, 0.0) + dedicatedUsage.get(adapter.luid, 0.0)
+				totalBytes = adapter.sharedBytes + adapter.dedicatedBytes
+			items.append(
+				GpuTelemetry(
+					utilization=str(round(utilization)),
+					temperature=None,
+					memoryUsed=str(round(usedBytes / mib)),
+					memoryTotal=str(round(totalBytes / mib)),
+					vendorId=adapter.vendorId,
+				)
+			)
+		return items
+
+
+def collectGpuTelemetry(providers: list[BaseGpuProvider]) -> list[GpuTelemetry] | None:
+	"""Collects GPUs from every provider.
+
+	Returns None if no provider is available, an empty list if providers are available
+	but none returned data, otherwise all GPUs found. A vendor already reported by an earlier
+	provider is skipped by later ones, so NVIDIA GPUs come from nvidia-smi (with temperature)
+	and the others from the generic provider.
+	"""
+	hasProvider = False
+	items: list[GpuTelemetry] = []
+	claimedVendors: set[int] = set()
+	for provider in providers:
+		telemetry = provider.collect(frozenset(claimedVendors))
+		if telemetry is None:
+			continue
+		hasProvider = True
+		items.extend(item for item in telemetry if item.vendorId not in claimedVendors)
+		claimedVendors.update(item.vendorId for item in telemetry if item.vendorId)
+	if not hasProvider:
+		return None
+	return items
+
+
 def getGpuProviders() -> list[BaseGpuProvider]:
-	return [NvidiaGpuProvider()]
+	# Order matters: a vendor already reported by an earlier provider is skipped in later ones.
+	# NVIDIA first (it also reports temperature), then the generic provider for everything else.
+	return [NvidiaGpuProvider(), WddmGpuProvider()]
