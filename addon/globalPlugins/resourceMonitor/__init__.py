@@ -7,7 +7,9 @@
 
 from collections.abc import Mapping
 import functools
+import ipaddress
 import os.path
+import socket
 import threading
 import time
 import winsound
@@ -295,6 +297,26 @@ def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 _NETWORK_SAMPLE_INTERVAL_MS = 500
 
 
+def getNetworkCounters() -> dict[str, Any]:
+	addresses = psutil.net_if_addrs()
+	interfaces = {
+		name
+		for name, stats in psutil.net_if_stats().items()
+		if stats.isup
+		and not any(
+			address.family in (socket.AF_INET, socket.AF_INET6)
+			and ipaddress.ip_address(address.address).is_loopback
+			for address in addresses.get(name, ())
+		)
+	}
+	if not interfaces:
+		return {}
+	counters = psutil.net_io_counters(pernic=True, nowrap=False)
+	if not interfaces <= counters.keys():
+		raise RuntimeError("Network interfaces changed while reading counters")
+	return {name: counters[name] for name in interfaces}
+
+
 def formatNetworkRate(bytesPerSecond: float) -> str:
 	amount = round(max(0.0, bytesPerSecond))
 	if bytesPerSecond < 1024:
@@ -308,20 +330,21 @@ def formatNetworkTraffic(
 	before: Mapping[str, Any],
 	after: Mapping[str, Any],
 	elapsed: float,
-) -> str:
+) -> str | None:
+	if elapsed <= 0 or not before or before.keys() != after.keys():
+		return None
 	activeInterfaces: list[tuple[str, float, float]] = []
-	if elapsed > 0:
-		for interfaceName, afterStats in after.items():
-			beforeStats = before.get(interfaceName)
-			if beforeStats is None:
-				continue
-			recvDelta = max(0, afterStats.bytes_recv - beforeStats.bytes_recv)
-			sentDelta = max(0, afterStats.bytes_sent - beforeStats.bytes_sent)
-			recvRate = recvDelta / elapsed
-			sentRate = sentDelta / elapsed
-			if round(recvRate) == 0 and round(sentRate) == 0:
-				continue
-			activeInterfaces.append((interfaceName, recvRate, sentRate))
+	for interfaceName, afterStats in after.items():
+		beforeStats = before[interfaceName]
+		recvDelta = afterStats.bytes_recv - beforeStats.bytes_recv
+		sentDelta = afterStats.bytes_sent - beforeStats.bytes_sent
+		if recvDelta < 0 or sentDelta < 0:
+			return None
+		recvRate = recvDelta / elapsed
+		sentRate = sentDelta / elapsed
+		if round(recvRate) == 0 and round(sentRate) == 0:
+			continue
+		activeInterfaces.append((interfaceName, recvRate, sentRate))
 	if not activeInterfaces:
 		# Translators: Reported when no network interface has traffic during sampling.
 		return _("No network traffic.")
@@ -782,14 +805,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			if token != self._networkSampleToken:
 				return
 		try:
-			endCounters = psutil.net_io_counters(pernic=True, nowrap=False)
+			endCounters = getNetworkCounters()
 		except (OSError, RuntimeError):
-			# Translators: Message reported when network traffic cannot be measured.
-			info = _("Unable to get network traffic information.")
-			allowCopy = False
+			info = None
 		else:
 			info = formatNetworkTraffic(startCounters, endCounters, time.monotonic() - startTime)
-			allowCopy = True
+		allowCopy = info is not None
+		if info is None:
+			# Translators: Message reported when network traffic cannot be measured.
+			info = _("Unable to get network traffic information.")
 		with self._networkSampleLock:
 			if token != self._networkSampleToken:
 				return
@@ -817,11 +841,20 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._networkSamplePending = True
 			self._networkCopyRequested = copy
 		try:
-			startCounters = psutil.net_io_counters(pernic=True, nowrap=False)
+			startCounters = getNetworkCounters()
 		except (OSError, RuntimeError):
 			self._cancelPendingNetworkSample()
 			# Translators: Message reported when network traffic cannot be measured.
 			ui.message(_("Unable to get network traffic information."))
+			return
+		if not startCounters:
+			with self._networkSampleLock:
+				if token != self._networkSampleToken:
+					return
+				self._networkSamplePending = False
+				self._networkCopyRequested = False
+			# Translators: Reported when no network interface is connected, excluding local loopback interfaces.
+			self._deliverNetworkMessage(_("No connected network interfaces."), copy=copy)
 			return
 		startTime = time.monotonic()
 		core.callLater(
