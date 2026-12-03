@@ -522,6 +522,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._isLayerActive = False
 		# Layer levels: 0 = off, 1 = report only (repeated key press to lock the layer), 2 = layer locked
 		self._layerLevel = 0
+		# Gesture handlers can run on NVDA's input thread while sampling runs on the main thread.
 		self._networkSampleLock = threading.Lock()
 		self._networkSampleToken = 0
 		self._networkSamplePending = False
@@ -583,7 +584,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _decideExecuteGesture(self, gesture: inputCore.InputGesture) -> bool:
 		"""Exit the command layer before an unrelated gesture is resolved."""
-		if self._networkSamplePending and gesture.script != self.script_announceNetworkSpeed:
+		if gesture.script != self.script_announceNetworkSpeed:
 			self._cancelPendingNetworkSample()
 		if self._layerLevel == 1:
 			gestureScript = gesture.script
@@ -779,6 +780,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _cancelPendingNetworkSample(self) -> None:
 		with self._networkSampleLock:
+			if not self._networkSamplePending:
+				return
 			self._networkSampleToken += 1
 			self._networkSamplePending = False
 			self._networkCopyRequested = False
