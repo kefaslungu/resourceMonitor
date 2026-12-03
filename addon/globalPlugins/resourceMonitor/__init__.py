@@ -45,7 +45,7 @@ MODULE_DIR = os.path.dirname(__file__)
 # The below path is taken if the add-on confspec was not registered properly
 # at add-on install time or missing.
 confspec = {
-	"layerEntryONFirstPress": "boolean(default=true)",
+	"layerEntryOnFirstPress": "boolean(default=true)",
 	"gpuTempUnit": "string(default=celsius)",
 	"memorySizeUnit": "string(default=alternative)",
 	"wifiStatusNotification": "option('off', 'message', 'sound', 'both', default='both')",
@@ -308,7 +308,7 @@ class ResourceMonitorSettingsPanel(SettingsPanel):
 			wx.Choice,
 			choices=self._layerModeLabels,
 		)
-		currentIndex = 0 if config.conf["resourceMonitor"].get("layerEntryONFirstPress", True) else 1
+		currentIndex = 0 if config.conf["resourceMonitor"].get("layerEntryOnFirstPress", True) else 1
 		self.layerModeList.SetSelection(currentIndex)
 
 		# Translators: Label for a combo box to select the unit used to report GPU temperature.
@@ -379,7 +379,7 @@ class ResourceMonitorSettingsPanel(SettingsPanel):
 		selection = self.layerModeList.GetSelection()
 		if selection == wx.NOT_FOUND:
 			selection = 0  # default is "pressed once"
-		config.conf["resourceMonitor"]["layerEntryONFirstPress"] = selection == 0
+		config.conf["resourceMonitor"]["layerEntryOnFirstPress"] = selection == 0
 		selection = self.gpuTempUnitList.GetSelection()
 		if selection == wx.NOT_FOUND:
 			selection = 0
@@ -549,7 +549,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.bindGestures(self.__layerGestures)
 		self._isLayerActive = True
 		self._layerLevel += 1
-		if config.conf["resourceMonitor"]["layerEntryONFirstPress"]:
+		if config.conf["resourceMonitor"]["layerEntryOnFirstPress"]:
 			self._layerLevel = 2
 		tones.beep(100 * self._layerLevel, 10)
 		braille.handler.message(_("Resource Monitor"))
