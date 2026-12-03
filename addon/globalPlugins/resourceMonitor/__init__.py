@@ -312,8 +312,9 @@ def getNetworkCounters() -> dict[str, Any]:
 	if not interfaces:
 		return {}
 	counters = psutil.net_io_counters(pernic=True, nowrap=False)
-	if not interfaces <= counters.keys():
-		raise RuntimeError("Network interfaces changed while reading counters")
+	interfaces &= counters.keys()
+	if not interfaces:
+		raise RuntimeError("No counters for connected network interfaces")
 	return {name: counters[name] for name in interfaces}
 
 
