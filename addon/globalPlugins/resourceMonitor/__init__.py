@@ -34,7 +34,7 @@ try:
 except (OSError, AttributeError):
 	wlanapiAvailable = False
 import addonHandler
-from .gpu import BaseGpuProvider, collectGpuTelemetry, getGpuProviders
+from .gpu import BaseGpuProvider, GpuTelemetry, collectGpuTelemetry, getGpuProviders, getVendorName
 
 addonHandler.initTranslation()
 
@@ -285,6 +285,26 @@ def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 		total=size(totalBytes, _getMemorySizeSystem()),
 		percent=tryTrunk(round(usedBytes / totalBytes * 100, 1)),
 	)
+
+
+def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
+	# Name each GPU after its vendor (for example "Intel GPU") so GPUs can be told apart.
+	# Fall back to a number when the vendor is unknown or has more than one GPU.
+	vendors = [getVendorName(item.vendorId) for item in telemetry]
+	seen: dict[str | None, int] = {}
+	labels = []
+	for index, vendor in enumerate(vendors, start=1):
+		seen[vendor] = seen.get(vendor, 0) + 1
+		if vendor is None:
+			# Translators: Names a GPU whose vendor is unknown (example: GPU 1).
+			labels.append(_("GPU {gpuNumber}").format(gpuNumber=index))
+		elif vendors.count(vendor) == 1:
+			# Translators: Names a GPU by its vendor (example: Intel GPU).
+			labels.append(_("{vendor} GPU").format(vendor=vendor))
+		else:
+			# Translators: Names one of several GPUs from the same vendor (example: NVIDIA GPU 2).
+			labels.append(_("{vendor} GPU {gpuNumber}").format(vendor=vendor, gpuNumber=seen[vendor]))
+	return labels
 
 
 class ResourceMonitorSettingsPanel(SettingsPanel):
@@ -830,20 +850,21 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not telemetry:
 			return _("Unable to get GPU information.")
 		gpuInfoParts = []
-		for index, item in enumerate(telemetry, start=1):
+		for label, item in zip(getGpuLabels(telemetry), telemetry):
 			if item.temperature is None:
 				# Some GPU providers cannot report temperature.
 				gpuInfoParts.append(
-					# Translators: Shows GPU usage when temperature is unavailable (example: GPU 1: usage 10%.)
-					_("GPU {gpuNumber}: usage {usage}%.").format(
-						gpuNumber=index,
+					# Translators: Shows GPU usage when temperature is unavailable (example: Intel GPU: usage 10%.)
+					_("{gpuLabel}: usage {usage}%.").format(
+						gpuLabel=label,
 						usage=item.utilization,
 					)
 				)
 				continue
 			gpuInfoParts.append(
-				_("GPU {gpuNumber}: usage {usage}%, temp {temperature}.").format(
-					gpuNumber=index,
+				# Translators: Shows GPU usage and temperature (example: NVIDIA GPU: usage 10%, temp 40 degrees Celsius.)
+				_("{gpuLabel}: usage {usage}%, temp {temperature}.").format(
+					gpuLabel=label,
 					usage=item.utilization,
 					temperature=formatGpuTemperature(item.temperature),
 				)
@@ -882,14 +903,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not telemetry:
 			return _("Unable to get GPU memory information.")
 		gpuMemoryParts = []
-		for index, item in enumerate(telemetry, start=1):
+		for label, item in zip(getGpuLabels(telemetry), telemetry):
 			memoryInfo = formatGpuMemory(item.memoryUsed, item.memoryTotal)
 			if not memoryInfo:
 				continue
 			gpuMemoryParts.append(
-				# Translators: Shows GPU memory usage (example: GPU 1: 2.00 GB of 8.00 GB used (25%)).
-				_("GPU {gpuNumber}: {memoryInfo}.").format(
-					gpuNumber=index,
+				# Translators: Shows GPU memory usage (example: Intel GPU: 2.00 GB of 8.00 GB used (25%)).
+				_("{gpuLabel}: {memoryInfo}.").format(
+					gpuLabel=label,
 					memoryInfo=memoryInfo,
 				)
 			)

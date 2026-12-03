@@ -33,6 +33,22 @@ _CREATE_NO_WINDOW = 0x08000000
 
 _NVIDIA_VENDOR_ID = 0x10DE
 
+# PCI vendor IDs (as reported by DXGI) of common GPU vendors.
+_VENDOR_NAMES = {
+	_NVIDIA_VENDOR_ID: "NVIDIA",
+	0x1002: "AMD",
+	0x1022: "AMD",
+	0x8086: "Intel",
+	0x5143: "Qualcomm",
+	# Snapdragon X GPUs report the ACPI vendor ID "QCOM".
+	0x4D4F4351: "Qualcomm",
+}
+
+
+def getVendorName(vendorId: int) -> str | None:
+	"""Returns the GPU vendor's name, or None if the vendor is unknown."""
+	return _VENDOR_NAMES.get(vendorId)
+
 
 class BaseGpuProvider:
 	def collect(self, excludeVendors: frozenset[int]) -> list[GpuTelemetry] | None:
