@@ -35,7 +35,7 @@ This add-on does not replace task manager and other system information programs 
 * Resource information cannot be copied to the clipboard if running the add-on in secure screens.
 * CPU usage is given for logical processors, not physical cores. This is noticeable for processors with Hyper-Threading where number of CPU's is twice the number of CPU cores. On some newer computers, not all CPU cores will have hyper-threading enabled.
 * If there is heavy disk activity such as copying large files or while locating network drives, there might be delays when obtaining disk usage information.
-* Network traffic reporting measures interface throughput over roughly half a second, including local network traffic, rather than internet speed test bandwidth or adapter link speed. VPN and virtual interfaces may count traffic that also passes through another interface. Pressing another key cancels a pending measurement.
+* Network traffic reporting measures receive and send rates in bytes per second over roughly half a second, including local network traffic. Rates follow the data unit notation setting. This measures interface throughput rather than internet speed test bandwidth or adapter link speed. VPN and virtual interfaces may count traffic that also passes through another interface. Pressing another key cancels a pending measurement.
 * Disconnected and local loopback interfaces are excluded. If no connected interfaces remain, the command reports this immediately. Connected interfaces with no traffic report "No network traffic." If the set of connected interfaces changes or a counter resets during sampling, the command reports that it cannot measure traffic; try again. Connection status does not indicate internet availability.
 * NVDA will play a sound and report a message whenever connecting to or disconnecting from wireless networks. See the next section on how to change this behavior.
 * GPU information is given for Nvidia GPU's.
@@ -49,7 +49,7 @@ You can configure the following settings from NVDA settings screen under Resourc
 * Lock Resource Monitor layer when the layer command is pressed: select between once (default, lock the layer mode) or repeatedly (pressing once will anounce resource info once, press repeatedly to lock the layer mode).
 * GPU temperature unit: Select the temperature unit reported as part of the GPU information (Celcius or Fahrenheit).
 * Wi-fi connect/disconnect notification: Select how NVDA should report wi-fi connect/disconnect notifications (off, message, sound, both message and sound).
-* Memory and disk size notation: select how memory sizes for RAM and disk usage units such as gigabytes and terabytes are reported (default is the alternative method (KB/MB/...).
+* Data unit notation: select how memory, disk, and network rate units are reported (default: alternative, KB/MB/...). SI decimal uses multiples of 1000; the other styles use multiples of 1024.
 
 For a list of changes made between each add-on releases, refer to [changelogs for add-on releases][1] document.
 

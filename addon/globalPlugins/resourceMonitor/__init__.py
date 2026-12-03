@@ -318,12 +318,13 @@ def getNetworkCounters() -> dict[str, Any]:
 
 
 def formatNetworkRate(bytesPerSecond: float) -> str:
+	sizeSystem = _getMemorySizeSystem()
 	amount = round(max(0.0, bytesPerSecond))
-	if bytesPerSecond < 1024:
+	if bytesPerSecond < (1000 if sizeSystem is si else 1024):
 		# Translators: Network transfer rate in bytes per second (example: 512 bytes per second).
 		return ngettext("{rate} byte per second", "{rate} bytes per second", amount).format(rate=amount)
 	# Translators: Network transfer rate in scaled byte units (example: 1.50 MB per second).
-	return _("{rate} per second").format(rate=size(bytesPerSecond, alternative))
+	return _("{rate} per second").format(rate=size(bytesPerSecond, sizeSystem))
 
 
 def formatNetworkTraffic(
@@ -421,8 +422,8 @@ class ResourceMonitorSettingsPanel(SettingsPanel):
 			currentIndex = 3  # default is "both"
 		self.wifiStatusNotificationList.SetSelection(currentIndex)
 
-		# Translators: Label for a combo box to select the notation style used to report memory and disk sizes.
-		memorySizeUnitLabelText = _("Memory and disk size &notation:")
+		# Translators: Label for a combo box controlling units for memory, disk sizes, and network rates.
+		memorySizeUnitLabelText = _("Data unit &notation:")
 		self._memorySizeUnitLabels = [
 			# Translators: Traditional binary size notation (example: 1K, 1M, 1G).
 			_("Traditional (K, M, G)"),
