@@ -320,8 +320,8 @@ def getNetworkCounters() -> dict[str, Any]:
 
 def formatNetworkRate(bytesPerSecond: float) -> str:
 	sizeSystem = _getMemorySizeSystem()
-	amount = round(max(0.0, bytesPerSecond))
 	if bytesPerSecond < (1000 if sizeSystem is si else 1024):
+		amount = round(max(0.0, bytesPerSecond))
 		# Translators: Network transfer rate in bytes per second (example: 512 bytes per second).
 		return ngettext("{rate} byte per second", "{rate} bytes per second", amount).format(rate=amount)
 	# Translators: Network transfer rate in scaled byte units (example: 1.50 MB per second).
@@ -815,16 +815,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			info = None
 		else:
 			info = formatNetworkTraffic(startCounters, endCounters, time.monotonic() - startTime)
-		allowCopy = info is not None
-		if info is None:
-			# Translators: Message reported when network traffic cannot be measured.
-			info = _("Unable to get network traffic information.")
 		with self._networkSampleLock:
 			if token != self._networkSampleToken:
 				return
-			copy = allowCopy and self._networkCopyRequested
+			copy = info is not None and self._networkCopyRequested
 			self._networkSamplePending = False
 			self._networkCopyRequested = False
+		if info is None:
+			# Translators: Message reported when network traffic cannot be measured.
+			info = _("Unable to get network traffic information.")
 		self._deliverNetworkMessage(info, copy=copy)
 
 	@scriptHandler.script(
@@ -848,7 +847,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		try:
 			startCounters = getNetworkCounters()
 		except (OSError, RuntimeError):
-			self._cancelPendingNetworkSample()
+			with self._networkSampleLock:
+				if token != self._networkSampleToken:
+					return
+				self._networkSamplePending = False
+				self._networkCopyRequested = False
 			# Translators: Message reported when network traffic cannot be measured.
 			ui.message(_("Unable to get network traffic information."))
 			return
