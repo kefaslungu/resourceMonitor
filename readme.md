@@ -20,6 +20,7 @@ The following layer commands are available to obtain individual resource usage i
 * G (unavailable in secure mode): graphics processing unit (GPU) information
 * Shift+G(unavailable in secure mode): GPU memory usage
 * M: memory (used and total space for both physical and virtual RAM)
+* N: network traffic (receive and send rates for each active network interface)
 * O: operating system (Windows version, CPU architecture, and exact build number (build.revision))
 * U: system uptime
 * W: wi-fi (network name (SSID), signal strength, security mode, or no SSID if there is none available)
@@ -34,6 +35,8 @@ This add-on does not replace task manager and other system information programs 
 * Resource information cannot be copied to the clipboard if running the add-on in secure screens.
 * CPU usage is given for logical processors, not physical cores. This is noticeable for processors with Hyper-Threading where number of CPU's is twice the number of CPU cores. On some newer computers, not all CPU cores will have hyper-threading enabled.
 * If there is heavy disk activity such as copying large files or while locating network drives, there might be delays when obtaining disk usage information.
+* Network traffic is reported in bytes per second and includes local network traffic. The command takes about half a second to report. Pressing another key cancels it.
+* VPN and virtual interfaces may report traffic that also passes through another interface.
 * NVDA will play a sound and report a message whenever connecting to or disconnecting from wireless networks. See the next section on how to change this behavior.
 * GPU information is given for Nvidia GPU's.
 * When announcing processor architecture information as part of Windows version reporting, "AMD64" refer to 64-bit (x64) Intel and AMD processors. This information does not refer to the name of the actual processor in use.
@@ -46,7 +49,7 @@ You can configure the following settings from NVDA settings screen under Resourc
 * Lock Resource Monitor layer when the layer command is pressed: select between once (default, lock the layer mode) or repeatedly (pressing once will anounce resource info once, press repeatedly to lock the layer mode).
 * GPU temperature unit: Select the temperature unit reported as part of the GPU information (Celcius or Fahrenheit).
 * Wi-fi connect/disconnect notification: Select how NVDA should report wi-fi connect/disconnect notifications (off, message, sound, both message and sound).
-* Memory and disk size notation: select how memory sizes for RAM and disk usage units such as gigabytes and terabytes are reported (default is the alternative method (KB/MB/...).
+* Data unit notation: select how units are reported for memory, disk usage, and network traffic (default: alternative, KB/MB/...).
 
 For a list of changes made between each add-on releases, refer to [changelogs for add-on releases][1] document.
 
