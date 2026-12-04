@@ -7,10 +7,11 @@
 
 import functools
 import os.path
+import threading
 import winsound
 from ctypes import addressof, byref, POINTER, string_at, wintypes
 from datetime import datetime
-from typing import Any, ClassVar
+from typing import Any, Callable, ClassVar
 import api
 import braille
 import config
@@ -843,6 +844,26 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# Translators: Obtaining uptime failed
 			ui.message(_("Failed to get the system's uptime."))
 
+	def _reportGpuInfoInBackground(self, getInfo: Callable[[], str], failureMessage: str) -> None:
+		# GPU collection runs nvidia-smi and samples performance counters, which can take a while,
+		# so it runs on a background thread to keep NVDA responsive. The result is spoken
+		# (or copied if the command was pressed twice) from NVDA's main thread.
+		copyToClipboard = scriptHandler.getLastScriptRepeatCount() > 0
+
+		def collect():
+			# Catch any exception from the GPU providers.
+			try:
+				info = getInfo()
+			except Exception:  # noqa
+				queueHandler.queueFunction(queueHandler.eventQueue, ui.message, failureMessage)
+				return
+			if copyToClipboard:
+				queueHandler.queueFunction(queueHandler.eventQueue, api.copyToClip, info, notify=True)
+			else:
+				queueHandler.queueFunction(queueHandler.eventQueue, ui.message, info)
+
+		threading.Thread(target=collect, name="resourceMonitorGpu", daemon=True).start()
+
 	def _getGpuInfo(self) -> str:
 		telemetry = collectGpuTelemetry(self._gpuProviders)
 		if telemetry is None:
@@ -884,20 +905,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	# potentially introducing security issues such as parsing problems).
 	@blockAction.when(blockAction.Context.SECURE_MODE)
 	def script_announceGpuInfo(self, gesture: inputCore.InputGesture):
-		# Catch any exception from the GPU provider collection method.
-		try:
-			info = self._getGpuInfo()
-		except Exception:  # noqa
+		self._reportGpuInfoInBackground(
+			self._getGpuInfo,
 			# Translators: Message reported when the GPU command fails unexpectedly.
-			ui.message(_("Failed to get GPU information."))
-			return
-		if scriptHandler.getLastScriptRepeatCount() == 0:
-			ui.message(info)
-		else:
-			api.copyToClip(info, notify=True)
+			_("Failed to get GPU information."),
+		)
 
 	def _getGpuMemoryInfo(self) -> str:
-		telemetry = collectGpuTelemetry(self._gpuProviders)
+		# Memory only: skips the utilization sampling delay.
+		telemetry = collectGpuTelemetry(self._gpuProviders, includeUtilization=False)
 		if telemetry is None:
 			return _("No GPU information available.")
 		if not telemetry:
@@ -931,14 +947,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	# potentially introducing security issues such as parsing problems).
 	@blockAction.when(blockAction.Context.SECURE_MODE)
 	def script_announceGpuMemoryInfo(self, gesture: inputCore.InputGesture):
-		# Catch any exception from the GPU provider memory reporting method.
-		try:
-			info = self._getGpuMemoryInfo()
-		except Exception:  # noqa
+		self._reportGpuInfoInBackground(
+			self._getGpuMemoryInfo,
 			# Translators: Message reported when the GPU memory command fails unexpectedly.
-			ui.message(_("Failed to get GPU memory information."))
-			return
-		if scriptHandler.getLastScriptRepeatCount() == 0:
-			ui.message(info)
-		else:
-			api.copyToClip(info, notify=True)
+			_("Failed to get GPU memory information."),
+		)

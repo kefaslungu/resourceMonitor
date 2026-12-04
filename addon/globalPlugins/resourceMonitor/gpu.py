@@ -8,6 +8,7 @@ import os.path
 import shutil
 import re
 import subprocess
+import threading
 import time
 import ctypes
 from ctypes import wintypes
@@ -51,10 +52,14 @@ def getVendorName(vendorId: int) -> str | None:
 
 
 class BaseGpuProvider:
-	def collect(self, excludeVendors: frozenset[int]) -> list[GpuTelemetry] | None:
+	def collect(
+		self, excludeVendors: frozenset[int], includeUtilization: bool = True
+	) -> list[GpuTelemetry] | None:
 		"""Returns telemetry, or None if unavailable.
 
 		Providers may skip GPUs (and the work to read them) whose vendor ID is in excludeVendors.
+		When includeUtilization is False, only memory is needed and providers may skip
+		reading utilization (reported as "0").
 		"""
 		raise NotImplementedError
 
@@ -107,7 +112,9 @@ class NvidiaGpuProvider(BaseGpuProvider):
 		return None
 
 	@override
-	def collect(self, excludeVendors: frozenset[int]) -> list[GpuTelemetry] | None:
+	def collect(
+		self, excludeVendors: frozenset[int], includeUtilization: bool = True
+	) -> list[GpuTelemetry] | None:
 		if _NVIDIA_VENDOR_ID in excludeVendors:
 			return []
 		if not self._nvidiaSmiPathResolved:
@@ -252,10 +259,6 @@ def _enumerateDxgiAdapters() -> list[_AdapterInfo]:
 
 
 class WddmGpuProvider(BaseGpuProvider):
-	def __init__(self):
-		super().__init__()
-		self._adapters: list[_AdapterInfo] | None = None
-
 	@staticmethod
 	def _readCounter(counter: ctypes.c_void_p) -> list[tuple[str, float]]:
 		pdh = ctypes.windll.pdh
@@ -281,32 +284,40 @@ class WddmGpuProvider(BaseGpuProvider):
 		return values
 
 	def _sample(
-		self,
+		self, includeUtilization: bool
 	) -> tuple[list[tuple[str, float]], list[tuple[str, float]], list[tuple[str, float]]] | None:
-		"""Returns (engine, dedicated usage, shared usage) counter values, or None if unsupported."""
+		"""Returns (engine, dedicated usage, shared usage) counter values, or None if unsupported.
+
+		Utilization is a rate, so reading it needs two samples taken _SAMPLE_INTERVAL apart.
+		Memory counters are instantaneous and need only one, so without utilization there is no wait
+		(engine values are then empty).
+		"""
 		pdh = ctypes.windll.pdh
 		query = ctypes.c_void_p()
 		if pdh.PdhOpenQueryW(None, 0, ctypes.byref(query)) != 0:
 			return None
 		try:
-			counters = []
-			for path in (
-				r"\GPU Engine(*)\Utilization Percentage",
+			paths = [
 				r"\GPU Adapter Memory(*)\Dedicated Usage",
 				r"\GPU Adapter Memory(*)\Shared Usage",
-			):
+			]
+			if includeUtilization:
+				paths.append(r"\GPU Engine(*)\Utilization Percentage")
+			counters = []
+			for path in paths:
 				counter = ctypes.c_void_p()
 				if pdh.PdhAddEnglishCounterW(query, path, 0, ctypes.byref(counter)) != 0:
 					return None
 				counters.append(counter)
-			pdh.PdhCollectQueryData(query)
-			time.sleep(_SAMPLE_INTERVAL)
+			if includeUtilization:
+				pdh.PdhCollectQueryData(query)
+				time.sleep(_SAMPLE_INTERVAL)
 			if pdh.PdhCollectQueryData(query) != 0:
 				return None
 			return (
+				self._readCounter(counters[2]) if includeUtilization else [],
 				self._readCounter(counters[0]),
 				self._readCounter(counters[1]),
-				self._readCounter(counters[2]),
 			)
 		finally:
 			pdh.PdhCloseQuery(query)
@@ -319,14 +330,17 @@ class WddmGpuProvider(BaseGpuProvider):
 		return (int(match.group(1), 16), int(match.group(2), 16))
 
 	@override
-	def collect(self, excludeVendors: frozenset[int]) -> list[GpuTelemetry] | None:
-		if self._adapters is None:
-			self._adapters = _enumerateDxgiAdapters()
-		if self._adapters and all(a.vendorId in excludeVendors for a in self._adapters):
-			# Everything here is already reported by another provider; skip the (slow) sampling.
+	def collect(
+		self, excludeVendors: frozenset[int], includeUtilization: bool = True
+	) -> list[GpuTelemetry] | None:
+		# Enumerated on every call (it is cheap): adapter LUIDs change after a driver update or reset,
+		# or when an external GPU is connected, and a failed enumeration should not stick.
+		allAdapters = _enumerateDxgiAdapters()
+		if allAdapters and all(a.vendorId in excludeVendors for a in allAdapters):
+			# Everything here is already reported by another provider; skip the sampling.
 			return []
 		try:
-			sample = self._sample()
+			sample = self._sample(includeUtilization)
 		except (OSError, AttributeError):
 			return None
 		if sample is None:
@@ -353,8 +367,8 @@ class WddmGpuProvider(BaseGpuProvider):
 			luid = self._luidOf(name)
 			if luid:
 				sharedUsage[luid] = value
-		adapters = [a for a in self._adapters if a.vendorId not in excludeVendors]
-		if not self._adapters:
+		adapters = [a for a in allAdapters if a.vendorId not in excludeVendors]
+		if not allAdapters:
 			# DXGI unavailable: report utilization only, memory total is unknown.
 			adapters = [_AdapterInfo(luid, 0, 0, 0) for luid in engineTotals]
 		mib = 1024.0 * 1024.0
@@ -383,27 +397,37 @@ class WddmGpuProvider(BaseGpuProvider):
 		return items
 
 
-def collectGpuTelemetry(providers: list[BaseGpuProvider]) -> list[GpuTelemetry] | None:
+# Serializes collection when GPU commands run on background threads in quick succession.
+_collectLock = threading.Lock()
+
+
+def collectGpuTelemetry(
+	providers: list[BaseGpuProvider], includeUtilization: bool = True
+) -> list[GpuTelemetry] | None:
 	"""Collects GPUs from every provider.
+
+	Can be slow (it runs nvidia-smi and samples performance counters), so call it off NVDA's main thread.
+	Set includeUtilization to False when only memory is needed, which avoids the utilization sampling delay.
 
 	Returns None if no provider is available, an empty list if providers are available
 	but none returned data, otherwise all GPUs found. A vendor already reported by an earlier
 	provider is skipped by later ones, so NVIDIA GPUs come from nvidia-smi (with temperature)
 	and the others from the generic provider.
 	"""
-	hasProvider = False
-	items: list[GpuTelemetry] = []
-	claimedVendors: set[int] = set()
-	for provider in providers:
-		telemetry = provider.collect(frozenset(claimedVendors))
-		if telemetry is None:
-			continue
-		hasProvider = True
-		items.extend(item for item in telemetry if item.vendorId not in claimedVendors)
-		claimedVendors.update(item.vendorId for item in telemetry if item.vendorId)
-	if not hasProvider:
-		return None
-	return items
+	with _collectLock:
+		hasProvider = False
+		items: list[GpuTelemetry] = []
+		claimedVendors: set[int] = set()
+		for provider in list(providers):
+			telemetry = provider.collect(frozenset(claimedVendors), includeUtilization)
+			if telemetry is None:
+				continue
+			hasProvider = True
+			items.extend(item for item in telemetry if item.vendorId not in claimedVendors)
+			claimedVendors.update(item.vendorId for item in telemetry if item.vendorId)
+		if not hasProvider:
+			return None
+		return items
 
 
 def getGpuProviders() -> list[BaseGpuProvider]:
