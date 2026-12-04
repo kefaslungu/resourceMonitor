@@ -5,8 +5,13 @@
 # This add-on uses Psutil, licensed under 3-Clause BSD License which is compatible with GPL.
 # psutil is included in NVDA 2024.2 and later.
 
+from collections.abc import Mapping
 import functools
+import ipaddress
 import os.path
+import socket
+import threading
+import time
 import winsound
 from ctypes import addressof, byref, POINTER, string_at, wintypes
 from datetime import datetime
@@ -14,9 +19,11 @@ from typing import Any, ClassVar
 import api
 import braille
 import config
+import core
 import globalPluginHandler
 import queueHandler
 import scriptHandler
+import speech
 import inputCore
 import tones
 import ui
@@ -287,6 +294,75 @@ def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 	)
 
 
+_NETWORK_SAMPLE_INTERVAL_MS = 500
+
+
+def getNetworkCounters() -> dict[str, Any]:
+	addresses = psutil.net_if_addrs()
+	interfaces = {
+		name
+		for name, stats in psutil.net_if_stats().items()
+		if stats.isup
+		and not any(
+			address.family in (socket.AF_INET, socket.AF_INET6)
+			and ipaddress.ip_address(address.address).is_loopback
+			for address in addresses.get(name, ())
+		)
+	}
+	if not interfaces:
+		return {}
+	counters = psutil.net_io_counters(pernic=True, nowrap=False)
+	interfaces &= counters.keys()
+	if not interfaces:
+		raise RuntimeError("No counters for connected network interfaces")
+	return {name: counters[name] for name in interfaces}
+
+
+def formatNetworkRate(bytesPerSecond: float) -> str:
+	sizeSystem = _getMemorySizeSystem()
+	if bytesPerSecond < (1000 if sizeSystem is si else 1024):
+		amount = round(max(0.0, bytesPerSecond))
+		# Translators: Network transfer rate in bytes per second (example: 512 bytes per second).
+		return ngettext("{rate} byte per second", "{rate} bytes per second", amount).format(rate=amount)
+	# Translators: Network transfer rate in scaled byte units (example: 1.50 MB per second).
+	return _("{rate} per second").format(rate=size(bytesPerSecond, sizeSystem))
+
+
+def formatNetworkTraffic(
+	before: Mapping[str, Any],
+	after: Mapping[str, Any],
+	elapsed: float,
+) -> str | None:
+	if elapsed <= 0 or not before or before.keys() != after.keys():
+		return None
+	activeInterfaces: list[tuple[str, float, float]] = []
+	for interfaceName, afterStats in after.items():
+		beforeStats = before[interfaceName]
+		recvDelta = afterStats.bytes_recv - beforeStats.bytes_recv
+		sentDelta = afterStats.bytes_sent - beforeStats.bytes_sent
+		if recvDelta < 0 or sentDelta < 0:
+			return None
+		recvRate = recvDelta / elapsed
+		sentRate = sentDelta / elapsed
+		if round(recvRate) == 0 and round(sentRate) == 0:
+			continue
+		activeInterfaces.append((interfaceName, recvRate, sentRate))
+	if not activeInterfaces:
+		# Translators: Reported when no network interface has traffic during sampling.
+		return _("No network traffic.")
+	activeInterfaces.sort(key=lambda item: (-(item[1] + item[2]), item[0].casefold()))
+	return " ".join(
+		# Translators: Shows receive and send rates for an active network interface
+		# (example: WLAN: receive 1.50 MB per second, send 128.00 KB per second.).
+		_("{interface}: receive {receiveRate}, send {sendRate}.").format(
+			interface=interfaceName,
+			receiveRate=formatNetworkRate(recvRate),
+			sendRate=formatNetworkRate(sentRate),
+		)
+		for interfaceName, recvRate, sentRate in activeInterfaces
+	)
+
+
 class ResourceMonitorSettingsPanel(SettingsPanel):
 	# Translators: Category title for Resource Monitor settings in NVDA's settings dialog.
 	title = _("Resource Monitor")
@@ -347,8 +423,8 @@ class ResourceMonitorSettingsPanel(SettingsPanel):
 			currentIndex = 3  # default is "both"
 		self.wifiStatusNotificationList.SetSelection(currentIndex)
 
-		# Translators: Label for a combo box to select the notation style used to report memory and disk sizes.
-		memorySizeUnitLabelText = _("Memory and disk size &notation:")
+		# Translators: Label for a combo box controlling units for memory, disk sizes, and network rates.
+		memorySizeUnitLabelText = _("Data unit &notation:")
 		self._memorySizeUnitLabels = [
 			# Translators: Traditional binary size notation (example: 1K, 1M, 1G).
 			_("Traditional (K, M, G)"),
@@ -426,6 +502,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"kb:c": "announceProcessorInfo",
 		"kb:m": "announceRamInfo",
 		"kb:d": "announceDriveInfo",
+		"kb:n": "announceNetworkSpeed",
 		"kb:w": "wlanStatusReport",
 		"kb:o": "announceOSVer",
 		"kb:u": "announceUptime",
@@ -445,6 +522,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._isLayerActive = False
 		# Layer levels: 0 = off, 1 = report only (repeated key press to lock the layer), 2 = layer locked
 		self._layerLevel = 0
+		# Gesture handlers can run on NVDA's input thread while sampling runs on the main thread.
+		self._networkSampleLock = threading.Lock()
+		self._networkSampleToken = 0
+		self._networkSamplePending = False
+		self._networkCopyRequested = False
 		inputCore.decide_executeGesture.register(self._decideExecuteGesture)
 		self._gpuProviders: list[BaseGpuProvider] = getGpuProviders()
 		NVDASettingsDialog.categoryClasses.append(ResourceMonitorSettingsPanel)
@@ -474,6 +556,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def terminate(self):
 		inputCore.decide_executeGesture.unregister(self._decideExecuteGesture)
+		self._cancelPendingNetworkSample()
 		super().terminate()
 		self._gpuProviders.clear()
 		if ResourceMonitorSettingsPanel in NVDASettingsDialog.categoryClasses:
@@ -501,6 +584,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _decideExecuteGesture(self, gesture: inputCore.InputGesture) -> bool:
 		"""Exit the command layer before an unrelated gesture is resolved."""
+		if gesture.script != self.script_announceNetworkSpeed:
+			self._cancelPendingNetworkSample()
 		if self._layerLevel == 1:
 			gestureScript = gesture.script
 			if gestureScript:
@@ -692,6 +777,101 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ui.message(" ".join(info))
 		else:
 			api.copyToClip(" ".join(info), notify=True)
+
+	def _cancelPendingNetworkSample(self) -> None:
+		with self._networkSampleLock:
+			if not self._networkSamplePending:
+				return
+			self._networkSampleToken += 1
+			self._networkSamplePending = False
+			self._networkCopyRequested = False
+
+	def _deliverNetworkMessage(self, info: str, *, copy: bool) -> None:
+		# Deferred callbacks run outside executeScript, so SpeechMode.onDemand would drop output.
+		isOnDemand = speech.getState().speechMode == speech.SpeechMode.onDemand
+		if isOnDemand:
+			speech.setSpeechMode(speech.SpeechMode.talk)
+		try:
+			if copy:
+				api.copyToClip(info, notify=True)
+			else:
+				ui.message(info)
+		finally:
+			if isOnDemand:
+				speech.setSpeechMode(speech.SpeechMode.onDemand)
+
+	def _finishNetworkSample(
+		self,
+		token: int,
+		startTime: float,
+		startCounters: Mapping[str, Any],
+	) -> None:
+		with self._networkSampleLock:
+			if token != self._networkSampleToken:
+				return
+		try:
+			endCounters = getNetworkCounters()
+		except (OSError, RuntimeError):
+			info = None
+		else:
+			info = formatNetworkTraffic(startCounters, endCounters, time.monotonic() - startTime)
+		with self._networkSampleLock:
+			if token != self._networkSampleToken:
+				return
+			copy = info is not None and self._networkCopyRequested
+			self._networkSamplePending = False
+			self._networkCopyRequested = False
+		if info is None:
+			# Translators: Message reported when network traffic cannot be measured.
+			info = _("Unable to get network traffic information.")
+		self._deliverNetworkMessage(info, copy=copy)
+
+	@scriptHandler.script(
+		# Translators: Input help mode message about network traffic rate command in Resource Monitor.
+		description=_(
+			"Presents receive and send rates for active network interfaces. "
+			"If pressed twice, copies the information to the clipboard."
+		),
+		speakOnDemand=True,
+	)
+	def script_announceNetworkSpeed(self, gesture: inputCore.InputGesture):
+		copy = scriptHandler.getLastScriptRepeatCount() > 0
+		with self._networkSampleLock:
+			if copy and self._networkSamplePending:
+				self._networkCopyRequested = True
+				return
+			self._networkSampleToken += 1
+			token = self._networkSampleToken
+			self._networkSamplePending = True
+			self._networkCopyRequested = copy
+		try:
+			startCounters = getNetworkCounters()
+		except (OSError, RuntimeError):
+			with self._networkSampleLock:
+				if token != self._networkSampleToken:
+					return
+				self._networkSamplePending = False
+				self._networkCopyRequested = False
+			# Translators: Message reported when network traffic cannot be measured.
+			ui.message(_("Unable to get network traffic information."))
+			return
+		if not startCounters:
+			with self._networkSampleLock:
+				if token != self._networkSampleToken:
+					return
+				self._networkSamplePending = False
+				self._networkCopyRequested = False
+			# Translators: Reported when no network interface is connected, excluding local loopback interfaces.
+			self._deliverNetworkMessage(_("No connected network interfaces."), copy=copy)
+			return
+		startTime = time.monotonic()
+		core.callLater(
+			_NETWORK_SAMPLE_INTERVAL_MS,
+			self._finishNetworkSample,
+			token,
+			startTime,
+			startCounters,
+		)
 
 	def _getWlanInfo(self) -> str:
 		if not self._client_handle:
