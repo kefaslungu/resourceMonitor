@@ -8,45 +8,48 @@
 
 Все команды поддерживают режим речи по требованию.
 
-* NVDA+Shift+E: enters the Resource Monitor command layer. There are two modes:
-	* Lock: pressing the layer entry command once will keep the layer mode active until the Escape key or a key not defined in the layer mode (see below) is pressed. Keys not defined in the layer mode will be passed to the application.
-	* Report: performing a resource usage info command will announce the information and exit the layer mode. Press the layer entry command repeatedly to lock the layer mode.
+* NVDA+Shift+E: переходит в командный уровень монитора ресурсов. Существует два режима:
+	* Блокировка (высокий сигнал): однократное нажатие команды ввода уровня будет поддерживать режим уровня активным до тех пор, пока не будет нажата клавиша Escape или клавиша, не определённая в режиме уровня (см. ниже). Клавиши, не определённые в режиме уровня, будут переданы приложению.
+	* Объявление (низкий сигнал): выполнение команды ввода информации об использовании ресурсов озвучит информацию и выведет из режима работы с уровнями. Нажимайте команду ввода данных уровня несколько раз, чтобы заблокировать режим работы с уровнями.
 
 Для получения информации об использовании отдельных ресурсов доступны следующие команды уровня:
 
 * Пробел: Общая информация об использовании ресурсов, включая используемую оперативную память (физическую память) и среднюю загрузку процессора.
 * C: ЦП (средняя загрузка процессора, а при наличии многоядерных процессоров — загрузка каждого ядра).
 * D: диски (используемое и общее пространство стационарных (встроенных), съёмных и сетевых накопителей)
-* G (недоступно в защищённом режиме): информация о графическом процессоре (GPU)
+* G (unavailable in secure mode): graphics processing unit (GPU) usage and temperature (if available)
 * Shift+G(недоступно в защищённом режиме): использование памяти графического процессора
 * M: память (используемое и общее пространство для физической и виртуальной оперативной памяти)
+* N: network traffic (receive and send rates for each active network interface)
 * O: Операционная система (версия Windows, архитектура процессора и точный номер сборки (build.revision))
 * U: время безотказной работы системы
 * W: Wi-Fi (название сети (SSID), уровень сигнала, режим безопасности или отсутствие SSID, если таковой отсутствует)
 
-You can also assign shortcuts to announce individual resource information without entering the layer first (go to NvDA menu/Preferences/Input gestures to assign custom commands).
+Вы также можете назначить сочетания клавиш для оповещения информации об отдельных ресурсах без предварительного перехода в уровень (для назначения пользовательских команд перейдите в меню NVDA/Настройки/Жесты ввода).
 
 ## Замечания по использованию
 
 Это дополнение не заменяет диспетчер задач и другие информационные программы системы Windows. Также обратите внимание на следующее:
 
-* Pressing resource commands twice or Control+NVDA+X will copy resource usage information to the clipboard (pressing Control+NVDA+X copies the last spoken resource information).
+* Двойное нажатие команд использования ресурсов или сочетание клавиш Control+NVDA+X скопирует информацию об использовании ресурсов в буфер обмена (нажатие Control+NVDA+X копирует последнюю произнесённую информацию об использовании ресурсов).
 * Информацию о ресурсах невозможно скопировать в буфер обмена при запуске дополнения на защищённых экранах.
 * Загрузка ЦП указана для логических процессоров, а не для физических ядер. Это особенно заметно на процессорах с технологией Hyper-Threading, где количество ядер ЦП вдвое превышает их общее число. На некоторых новых компьютерах технология Hyper-Threading может быть включена не для всех ядер ЦП.
 * При интенсивной работе с диском, например, при копировании больших файлов или поиске сетевых дисков, могут возникать задержки при получении информации об использовании диска.
+* Network traffic is reported in bytes per second and includes local network traffic. The command takes about half a second to report. Pressing another key cancels it.
+* VPN and virtual interfaces may report traffic that also passes through another interface.
 * NVDA будет воспроизводить звук и выдавать сообщение при каждом подключении к беспроводной сети или отключении от неё. Инструкции по изменению этого поведения см. в следующем разделе.
-* Информация о графических процессорах представлена ​​для видеокарт Nvidia.
+* NVDA can report GPU information for all connected GPUs such as multiple GPU setups. GPU temperature is available for Nvidia GPU's.
 * При указании информации об архитектуре процессора в отчётах о версиях Windows, "AMD64" обозначает 64-битные (x64) процессоры Intel и AMD. Эта информация не относится к названию используемого процессора.
 * Установка дополнения в Windows 10/11 LTSC не поддерживается.
 
 ## Настройки
 
-You can configure the following settings from NVDA settings screen under Resource Monitor category:
+Следующие параметры можно настроить на экране настроек NVDA в категории монитора ресурсов:
 
-* Enter resource monitor layer when layer command is performed: select between once (default, lock the layer mode) or repeatedly (pressing once will anounce resource info once, press repeatedly to lock the layer mode).
+* Блокировка уровня монитора ресурсов при нажатии команды уровня: выберите один раз (по умолчанию, блокировка режима уровня) или несколько раз (однократное нажатие озвучит информацию о ресурсе один раз, многократные нажатия заблокируют режим уровня).
 * Единица измерения температуры графического процессора: выберите единицу измерения температуры, отображаемую в информации о графическом процессоре (Цельсий или Фаренгейт).
 * Уведомления о подключении/отключении Wi-Fi: выберите способ, которым NVDA должна сообщать об уведомлениях о подключении/отключении Wi-Fi (выключено, сообщение, звук, сообщение и звук).
-* Обозначения размера памяти и диска: выбрать способ отображения размеров оперативной памяти и объема используемого дискового пространства в единицах гигабайт и терабайт (по умолчанию используется альтернативный метод (КБ/МБ/...)).
+* Data unit notation: select how units are reported for memory, disk usage, and network traffic (default: alternative, KB/MB/...).
 
 Список изменений, вносимых между выпусками каждого дополнения, см. в документе [списки изменений для выпусков дополнения][1].
 
