@@ -15,7 +15,8 @@ import time
 import winsound
 from ctypes import addressof, byref, POINTER, string_at, wintypes
 from datetime import datetime
-from typing import Any, Callable, ClassVar
+from typing import Any, ClassVar
+from collections.abc import Callable
 import api
 import braille
 import config
