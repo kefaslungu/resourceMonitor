@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en">
-<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/a84239b772fed260238f7db0e3378257ae8ec3e6/readme.md">
+<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/524d026a52f52c8b40781180687199e67c18a2eb/readme.md">
 <skeleton>
 # $(ID:4566d44d-44e5-4bf8-87b8-f29d4ecaaa03)
 
@@ -21,9 +21,10 @@ $(ID:6dce0d2e-0d7f-4831-94d3-e1ca82992dd0)
 * $(ID:724d95e3-5857-4026-9261-f589d39c1f2d)
 * $(ID:eb490626-6f38-4c38-96ab-93f36a15904e)
 * $(ID:6a1d0814-35cd-4b50-9120-c365ba32969a)
-* $(ID:50e4fc57-a99c-4a60-9274-466289eb29f2)
+* $(ID:34483f5a-c862-48c1-8b63-45071bb00166)
 * $(ID:6e5f3724-bb06-45d7-81d4-895793cc1923)
 * $(ID:65ee58db-5459-4cb4-a4e6-6fb495d6e4eb)
+* $(ID:45c83940-c547-48f1-948b-84dbcc3ffd74)
 * $(ID:3398c766-51e9-4613-9d15-74015e1a0bf7)
 * $(ID:efa513cd-d061-4b49-a66c-97ec5140a91d)
 * $(ID:956ebd51-65d0-4420-bfe0-e480e0d3b8ec)
@@ -38,8 +39,10 @@ $(ID:6afdbb36-1fa8-4498-99e0-3af26ac88091)
 * $(ID:70ea07e4-d172-4dc7-aa11-970495a5c25e)
 * $(ID:f30cb84e-93b4-4c9e-b1e7-ea10a41b7434)
 * $(ID:e7463f56-ef68-4bc5-b6de-b4a53feff8e7)
+* $(ID:a5d1a47d-7048-4189-bc28-496b35bbaa1b)
+* $(ID:ca9483e7-9c4b-4476-a018-cbd60aa83464)
 * $(ID:11a1d3d4-a8d8-4fa9-9abc-546aaed0be41)
-* $(ID:843f5230-c7a3-47e4-94f9-e20d98046a36)
+* $(ID:75d5dece-5e52-4073-b882-7ec8e9286af4)
 * $(ID:cb5afef8-535b-45b2-bc60-64b07663bed7)
 * $(ID:2526a96e-9263-4d2b-acf3-adf0ebf773e0)
 
@@ -50,7 +53,7 @@ $(ID:e9327550-14bc-4db7-a3f6-4a49af3979bd)
 * $(ID:fec2dfbc-de29-49f1-a1bb-2fefb252622e)
 * $(ID:fcb20d26-f3e4-4087-9f64-d60e46d28ed7)
 * $(ID:095a4fbe-65eb-434e-874e-eb71c32c9394)
-* $(ID:ac429264-33c3-40e3-a5c5-413bdcad2c0c)
+* $(ID:1103bf18-b401-47f8-a541-0bf4b3d42a97)
 
 $(ID:cede3681-25e1-4335-adad-b188883c418e)
 
@@ -162,13 +165,13 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 <source>D: disks (used and total space of the fixed (built-in), removable, and network drives)</source>
 </segment>
 </unit>
-<unit id="50e4fc57-a99c-4a60-9274-466289eb29f2">
+<unit id="34483f5a-c862-48c1-8b63-45071bb00166">
 <notes>
 <note appliesTo="source">line: 21</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
-<source>G (unavailable in secure mode): graphics processing unit (GPU) information</source>
+<source>G (unavailable in secure mode): graphics processing unit (GPU) usage and temperature (if available)</source>
 </segment>
 </unit>
 <unit id="6e5f3724-bb06-45d7-81d4-895793cc1923">
@@ -189,9 +192,18 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 <source>M: memory (used and total space for both physical and virtual RAM)</source>
 </segment>
 </unit>
-<unit id="3398c766-51e9-4613-9d15-74015e1a0bf7">
+<unit id="45c83940-c547-48f1-948b-84dbcc3ffd74">
 <notes>
 <note appliesTo="source">line: 24</note>
+<note appliesTo="source">prefix: * </note>
+</notes>
+<segment>
+<source>N: network traffic (receive and send rates for each active network interface)</source>
+</segment>
+</unit>
+<unit id="3398c766-51e9-4613-9d15-74015e1a0bf7">
+<notes>
+<note appliesTo="source">line: 25</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -200,7 +212,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="efa513cd-d061-4b49-a66c-97ec5140a91d">
 <notes>
-<note appliesTo="source">line: 25</note>
+<note appliesTo="source">line: 26</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -209,7 +221,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="956ebd51-65d0-4420-bfe0-e480e0d3b8ec">
 <notes>
-<note appliesTo="source">line: 26</note>
+<note appliesTo="source">line: 27</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -218,7 +230,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="f96aebdd-7841-4cdd-b3ac-7f420a488d07">
 <notes>
-<note appliesTo="source">line: 28</note>
+<note appliesTo="source">line: 29</note>
 </notes>
 <segment>
 <source>You can also assign shortcuts to announce individual resource information without entering the layer first (go to NvDA menu/Preferences/Input gestures to assign custom commands).</source>
@@ -226,7 +238,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="cf9d1f4c-49a9-44c6-b161-ecfd913e64f6">
 <notes>
-<note appliesTo="source">line: 30</note>
+<note appliesTo="source">line: 31</note>
 <note appliesTo="source">prefix: ## </note>
 </notes>
 <segment>
@@ -235,7 +247,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="6afdbb36-1fa8-4498-99e0-3af26ac88091">
 <notes>
-<note appliesTo="source">line: 32</note>
+<note appliesTo="source">line: 33</note>
 </notes>
 <segment>
 <source>This add-on does not replace task manager and other system information programs for Windows. Also note the following:</source>
@@ -243,7 +255,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="cc570713-0d41-4ec2-89c7-fb817ee92471">
 <notes>
-<note appliesTo="source">line: 34</note>
+<note appliesTo="source">line: 35</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -252,7 +264,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="70ea07e4-d172-4dc7-aa11-970495a5c25e">
 <notes>
-<note appliesTo="source">line: 35</note>
+<note appliesTo="source">line: 36</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -261,7 +273,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="f30cb84e-93b4-4c9e-b1e7-ea10a41b7434">
 <notes>
-<note appliesTo="source">line: 36</note>
+<note appliesTo="source">line: 37</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -270,34 +282,52 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="e7463f56-ef68-4bc5-b6de-b4a53feff8e7">
 <notes>
-<note appliesTo="source">line: 37</note>
+<note appliesTo="source">line: 38</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
 <source>If there is heavy disk activity such as copying large files or while locating network drives, there might be delays when obtaining disk usage information.</source>
 </segment>
 </unit>
+<unit id="a5d1a47d-7048-4189-bc28-496b35bbaa1b">
+<notes>
+<note appliesTo="source">line: 39</note>
+<note appliesTo="source">prefix: * </note>
+</notes>
+<segment>
+<source>Network traffic is reported in bytes per second and includes local network traffic. The command takes about half a second to report. Pressing another key cancels it.</source>
+</segment>
+</unit>
+<unit id="ca9483e7-9c4b-4476-a018-cbd60aa83464">
+<notes>
+<note appliesTo="source">line: 40</note>
+<note appliesTo="source">prefix: * </note>
+</notes>
+<segment>
+<source>VPN and virtual interfaces may report traffic that also passes through another interface.</source>
+</segment>
+</unit>
 <unit id="11a1d3d4-a8d8-4fa9-9abc-546aaed0be41">
 <notes>
-<note appliesTo="source">line: 38</note>
+<note appliesTo="source">line: 41</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
 <source>NVDA will play a sound and report a message whenever connecting to or disconnecting from wireless networks. See the next section on how to change this behavior.</source>
 </segment>
 </unit>
-<unit id="843f5230-c7a3-47e4-94f9-e20d98046a36">
+<unit id="75d5dece-5e52-4073-b882-7ec8e9286af4">
 <notes>
-<note appliesTo="source">line: 39</note>
+<note appliesTo="source">line: 42</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
-<source>GPU information is given for Nvidia GPU's.</source>
+<source>NVDA can report GPU information for all connected GPUs such as multiple GPU setups. GPU temperature is available for Nvidia GPU's.</source>
 </segment>
 </unit>
 <unit id="cb5afef8-535b-45b2-bc60-64b07663bed7">
 <notes>
-<note appliesTo="source">line: 40</note>
+<note appliesTo="source">line: 43</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -306,7 +336,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="2526a96e-9263-4d2b-acf3-adf0ebf773e0">
 <notes>
-<note appliesTo="source">line: 41</note>
+<note appliesTo="source">line: 44</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -315,7 +345,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="dcf75d56-99c1-49fd-be04-98b32d24cc3d">
 <notes>
-<note appliesTo="source">line: 43</note>
+<note appliesTo="source">line: 46</note>
 <note appliesTo="source">prefix: ## </note>
 </notes>
 <segment>
@@ -324,7 +354,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="e9327550-14bc-4db7-a3f6-4a49af3979bd">
 <notes>
-<note appliesTo="source">line: 45</note>
+<note appliesTo="source">line: 48</note>
 </notes>
 <segment>
 <source>You can configure the following settings from NVDA settings screen under Resource Monitor category:</source>
@@ -332,7 +362,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="fec2dfbc-de29-49f1-a1bb-2fefb252622e">
 <notes>
-<note appliesTo="source">line: 47</note>
+<note appliesTo="source">line: 50</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -341,7 +371,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="fcb20d26-f3e4-4087-9f64-d60e46d28ed7">
 <notes>
-<note appliesTo="source">line: 48</note>
+<note appliesTo="source">line: 51</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -350,25 +380,25 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="095a4fbe-65eb-434e-874e-eb71c32c9394">
 <notes>
-<note appliesTo="source">line: 49</note>
+<note appliesTo="source">line: 52</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
 <source>Wi-fi connect/disconnect notification: Select how NVDA should report wi-fi connect/disconnect notifications (off, message, sound, both message and sound).</source>
 </segment>
 </unit>
-<unit id="ac429264-33c3-40e3-a5c5-413bdcad2c0c">
+<unit id="1103bf18-b401-47f8-a541-0bf4b3d42a97">
 <notes>
-<note appliesTo="source">line: 50</note>
+<note appliesTo="source">line: 53</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
-<source>Memory and disk size notation: select how memory sizes for RAM and disk usage units such as gigabytes and terabytes are reported (default is the alternative method (KB/MB/...).</source>
+<source>Data unit notation: select how units are reported for memory, disk usage, and network traffic (default: alternative, KB/MB/...).</source>
 </segment>
 </unit>
 <unit id="cede3681-25e1-4335-adad-b188883c418e">
 <notes>
-<note appliesTo="source">line: 52</note>
+<note appliesTo="source">line: 55</note>
 </notes>
 <segment>
 <source>For a list of changes made between each add-on releases, refer to [changelogs for add-on releases][1] document.</source>
@@ -376,7 +406,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="32d59eb2-cc6d-4498-8a04-ed6e06dbe82e">
 <notes>
-<note appliesTo="source">line: 54</note>
+<note appliesTo="source">line: 57</note>
 </notes>
 <segment>
 <source>[1]: https://github.com/kefaslungu/resourceMonitor/blob/main/changes.md</source>
