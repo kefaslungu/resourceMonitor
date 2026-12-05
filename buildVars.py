@@ -30,7 +30,8 @@ addon_info = AddonInfo(
 * Fully transitioned to Resource Monitor layer commands set. As a result, NVDA+Shift+number row commands are removed (individual resource info commands can be assigned from input gestures dialog).
 * Added a layer commands mode to let NVDA announce resource information and then immediately deactivate the layer. Pressing the layer entry command repeatedly will lock the layer mode as in previous add-on releases.
 * Added layer entry setting to configure behavior of layer mode locking (default behavior is to lock the layer mode when layer entry command is pressed once).
-* Added a new command (layer command, N and an unassigned command) to announce network traffic (bytes sent/received) for connected network interfaces (contributed by cary-rowen)."""),
+* Added a new command (layer command, N and an unassigned command) to announce network traffic (bytes sent/received) for connected network interfaces (contributed by cary-rowen).
+* Expanded GPU usage and memory reporting support to include Intel, AMD, and Qualcomm GPUs. Temperature reporting still requires Nvidia GPUs (contributed by hexxbyte)."""),
 	# Author(s)
 	addon_author="Alex Hall <mehgcap@gmail.com>, Joseph Lee <joseph.lee22590@gmail.com>, Kefas Lungu <jameskefaslungu@gmail.com>, beqa gozalishvili <beqaprogger@gmail.com>, Tuukka Ojala <tuukka.ojala@gmail.com>, Ethin Probst <harlydavidsen@gmail.com>, Kevin Derome, Wencong, Jonathan Rodriguez <jonathantrodriguez6@gmail.com> and other NVDA contributors",
 	# URL for the add-on documentation support
