@@ -15,7 +15,7 @@ import time
 import winsound
 from ctypes import addressof, byref, POINTER, string_at, wintypes
 from datetime import datetime
-from typing import Any, ClassVar
+from typing import Any, Callable, ClassVar
 import api
 import braille
 import config
@@ -41,7 +41,7 @@ try:
 except (OSError, AttributeError):
 	wlanapiAvailable = False
 import addonHandler
-from .gpu import BaseGpuProvider, getGpuProviders
+from .gpu import BaseGpuProvider, GpuTelemetry, collectGpuTelemetry, getGpuProviders, getVendorName
 
 addonHandler.initTranslation()
 
@@ -293,6 +293,25 @@ def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 		percent=tryTrunk(round(usedBytes / totalBytes * 100, 1)),
 	)
 
+
+def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
+	# Name each GPU after its vendor (for example "Intel GPU") so GPUs can be told apart.
+	# Fall back to a number when the vendor is unknown or has more than one GPU.
+	vendors = [getVendorName(item.vendorId) for item in telemetry]
+	seen: dict[str | None, int] = {}
+	labels = []
+	for index, vendor in enumerate(vendors, start=1):
+		seen[vendor] = seen.get(vendor, 0) + 1
+		if vendor is None:
+			# Translators: Names a GPU whose vendor is unknown (example: GPU 1).
+			labels.append(_("GPU {gpuNumber}").format(gpuNumber=index))
+		elif vendors.count(vendor) == 1:
+			# Translators: Names a GPU by its vendor (example: Intel GPU).
+			labels.append(_("{vendor} GPU").format(vendor=vendor))
+		else:
+			# Translators: Names one of several GPUs from the same vendor (example: NVIDIA GPU 2).
+			labels.append(_("{vendor} GPU {gpuNumber}").format(vendor=vendor, gpuNumber=seen[vendor]))
+	return labels
 
 _NETWORK_SAMPLE_INTERVAL_MS = 500
 
@@ -1003,34 +1022,53 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# Translators: Obtaining uptime failed
 			ui.message(_("Failed to get the system's uptime."))
 
+	def _reportGpuInfoInBackground(self, getInfo: Callable[[], str], failureMessage: str) -> None:
+		# GPU collection runs nvidia-smi and samples performance counters, which can take a while,
+		# so it runs on a background thread to keep NVDA responsive. The result is spoken
+		# (or copied if the command was pressed twice) from NVDA's main thread.
+		copyToClipboard = scriptHandler.getLastScriptRepeatCount() > 0
+
+		def collect():
+			# Catch any exception from the GPU providers.
+			try:
+				info = getInfo()
+			except Exception:  # noqa
+				queueHandler.queueFunction(queueHandler.eventQueue, ui.message, failureMessage)
+				return
+			if copyToClipboard:
+				queueHandler.queueFunction(queueHandler.eventQueue, api.copyToClip, info, notify=True)
+			else:
+				queueHandler.queueFunction(queueHandler.eventQueue, ui.message, info)
+
+		threading.Thread(target=collect, name="resourceMonitorGpu", daemon=True).start()
+
 	def _getGpuInfo(self) -> str:
-		hasProvider = False
-		hasFailure = False
-		for provider in self._gpuProviders:
-			telemetry = provider.collect()
-			if telemetry is None:
-				continue
-			hasProvider = True
-			if not telemetry:
-				hasFailure = True
-				continue
-			gpuInfoParts = []
-			for index, item in enumerate(telemetry, start=1):
+		telemetry = collectGpuTelemetry(self._gpuProviders)
+		if telemetry is None:
+			return _("No GPU information available.")
+		if not telemetry:
+			return _("Unable to get GPU information.")
+		gpuInfoParts = []
+		for label, item in zip(getGpuLabels(telemetry), telemetry):
+			if item.temperature is None:
+				# Some GPU providers cannot report temperature.
 				gpuInfoParts.append(
-					_("GPU {gpuNumber}: usage {usage}%, temp {temperature}.").format(
-						gpuNumber=index,
+					# Translators: Shows GPU usage when temperature is unavailable (example: Intel GPU: usage 10%.)
+					_("{gpuLabel}: usage {usage}%.").format(
+						gpuLabel=label,
 						usage=item.utilization,
-						temperature=formatGpuTemperature(item.temperature),
 					)
 				)
-			if gpuInfoParts:
-				return " ".join(gpuInfoParts)
-			hasFailure = True
-		if not hasProvider:
-			return _("No GPU information available.")
-		if hasFailure:
-			return _("Unable to get GPU information.")
-		return _("No GPU data available.")
+				continue
+			gpuInfoParts.append(
+				# Translators: Shows GPU usage and temperature (example: NVIDIA GPU: usage 10%, temp 40 degrees Celsius.)
+				_("{gpuLabel}: usage {usage}%, temp {temperature}.").format(
+					gpuLabel=label,
+					usage=item.utilization,
+					temperature=formatGpuTemperature(item.temperature),
+				)
+			)
+		return " ".join(gpuInfoParts)
 
 	@scriptHandler.script(
 		# Translators: Input help mode message about GPU usage and temperature command.
@@ -1045,49 +1083,34 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	# potentially introducing security issues such as parsing problems).
 	@blockAction.when(blockAction.Context.SECURE_MODE)
 	def script_announceGpuInfo(self, gesture: inputCore.InputGesture):
-		# Catch any exception from the GPU provider collection method.
-		try:
-			info = self._getGpuInfo()
-		except Exception:  # noqa
+		self._reportGpuInfoInBackground(
+			self._getGpuInfo,
 			# Translators: Message reported when the GPU command fails unexpectedly.
-			ui.message(_("Failed to get GPU information."))
-			return
-		if scriptHandler.getLastScriptRepeatCount() == 0:
-			ui.message(info)
-		else:
-			api.copyToClip(info, notify=True)
+			_("Failed to get GPU information."),
+		)
 
 	def _getGpuMemoryInfo(self) -> str:
-		hasProvider = False
-		hasFailure = False
-		for provider in self._gpuProviders:
-			telemetry = provider.collect()
-			if telemetry is None:
-				continue
-			hasProvider = True
-			if not telemetry:
-				hasFailure = True
-				continue
-			gpuMemoryParts = []
-			for index, item in enumerate(telemetry, start=1):
-				memoryInfo = formatGpuMemory(item.memoryUsed, item.memoryTotal)
-				if not memoryInfo:
-					continue
-				gpuMemoryParts.append(
-					# Translators: Shows GPU memory usage (example: GPU 1: 2.00 GB of 8.00 GB used (25%)).
-					_("GPU {gpuNumber}: {memoryInfo}.").format(
-						gpuNumber=index,
-						memoryInfo=memoryInfo,
-					)
-				)
-			if gpuMemoryParts:
-				return " ".join(gpuMemoryParts)
-			hasFailure = True
-		if not hasProvider:
+		# Memory only: skips the utilization sampling delay.
+		telemetry = collectGpuTelemetry(self._gpuProviders, includeUtilization=False)
+		if telemetry is None:
 			return _("No GPU information available.")
-		if hasFailure:
+		if not telemetry:
 			return _("Unable to get GPU memory information.")
-		return _("No GPU data available.")
+		gpuMemoryParts = []
+		for label, item in zip(getGpuLabels(telemetry), telemetry):
+			memoryInfo = formatGpuMemory(item.memoryUsed, item.memoryTotal)
+			if not memoryInfo:
+				continue
+			gpuMemoryParts.append(
+				# Translators: Shows GPU memory usage (example: Intel GPU: 2.00 GB of 8.00 GB used (25%)).
+				_("{gpuLabel}: {memoryInfo}.").format(
+					gpuLabel=label,
+					memoryInfo=memoryInfo,
+				)
+			)
+		if not gpuMemoryParts:
+			return _("No GPU data available.")
+		return " ".join(gpuMemoryParts)
 
 	@scriptHandler.script(
 		# Translators: Input help mode message about GPU memory (VRAM) command.
@@ -1102,14 +1125,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	# potentially introducing security issues such as parsing problems).
 	@blockAction.when(blockAction.Context.SECURE_MODE)
 	def script_announceGpuMemoryInfo(self, gesture: inputCore.InputGesture):
-		# Catch any exception from the GPU provider memory reporting method.
-		try:
-			info = self._getGpuMemoryInfo()
-		except Exception:  # noqa
+		self._reportGpuInfoInBackground(
+			self._getGpuMemoryInfo,
 			# Translators: Message reported when the GPU memory command fails unexpectedly.
-			ui.message(_("Failed to get GPU memory information."))
-			return
-		if scriptHandler.getLastScriptRepeatCount() == 0:
-			ui.message(info)
-		else:
-			api.copyToClip(info, notify=True)
+			_("Failed to get GPU memory information."),
+		)

@@ -17,7 +17,7 @@ The following layer commands are available to obtain individual resource usage i
 * Space: overall resource usage information including used RAM (physical memory) and average processor load.
 * C: CPU (average processor load and if multicore CPU's are present the load of each core)
 * D: disks (used and total space of the fixed (built-in), removable, and network drives)
-* G (unavailable in secure mode): graphics processing unit (GPU) information
+* G (unavailable in secure mode): graphics processing unit (GPU) usage and temperature (if available)
 * Shift+G(unavailable in secure mode): GPU memory usage
 * M: memory (used and total space for both physical and virtual RAM)
 * N: network traffic (receive and send rates for each active network interface)
@@ -38,7 +38,7 @@ This add-on does not replace task manager and other system information programs 
 * Network traffic is reported in bytes per second and includes local network traffic. The command takes about half a second to report. Pressing another key cancels it.
 * VPN and virtual interfaces may report traffic that also passes through another interface.
 * NVDA will play a sound and report a message whenever connecting to or disconnecting from wireless networks. See the next section on how to change this behavior.
-* GPU information is given for Nvidia GPU's.
+* NVDA can report GPU information for all connected GPUs such as multiple GPU setups. GPU temperature is available for Nvidia GPU's.
 * When announcing processor architecture information as part of Windows version reporting, "AMD64" refer to 64-bit (x64) Intel and AMD processors. This information does not refer to the name of the actual processor in use.
 * Installing the add-on on Windows 10/11 LTSC is not supported.
 
