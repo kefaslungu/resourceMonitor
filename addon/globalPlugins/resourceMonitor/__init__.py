@@ -382,6 +382,27 @@ def formatNetworkTraffic(
 		for interfaceName, recvRate, sentRate in activeInterfaces
 	)
 
+@functools.lru_cache(maxsize=1)
+def getWinVer() -> str:
+	# Obtain current Windows version.
+	# Windows version info (major.minor.build.servicePack.productType) comes from winVersion.getWinVer.
+	currentWinVer = winVersion.getWinVer()
+	# Announce actual machine architecture (AMD64, ARM64).
+	arch = currentWinVer.processorArchitecture
+	# All publicly released Windows releases are represented by a winVersion.WinVersion instance.
+	# NVDA uses client release names for "releaseName" attribute.
+	# Specifically, NVDA obtains Windows 10/11 release names from Windows Registry.
+	winverName = currentWinVer.releaseName
+	# Report "Windows Server version" on servers.
+	if currentWinVer.productType != "workstation":
+		winverName = f"Windows Server {winverName.rpartition(' ')[-1]}"
+	# Announce build.revision.
+	buildRevision = f"{currentWinVer.build}.{currentWinVer.revision}"
+	# Translators: Presents Windows version (example output: "Windows 10 22H2 (AMD64) build 19045.5247").
+	info = _("{winVersion} ({cpuBit}) build {build}").format(
+		winVersion=winverName, cpuBit=arch, build=buildRevision
+	)
+	return info
 
 class ResourceMonitorSettingsPanel(SettingsPanel):
 	# Translators: Category title for Resource Monitor settings in NVDA's settings dialog.
@@ -488,29 +509,6 @@ class ResourceMonitorSettingsPanel(SettingsPanel):
 		if selection == wx.NOT_FOUND:
 			selection = 1  # default is "alternative"
 		config.conf["resourceMonitor"]["memorySizeUnit"] = self._memorySizeUnitValues[selection]
-
-
-@functools.lru_cache(maxsize=1)
-def getWinVer() -> str:
-	# Obtain current Windows version.
-	# Windows version info (major.minor.build.servicePack.productType) comes from winVersion.getWinVer.
-	currentWinVer = winVersion.getWinVer()
-	# Announce actual machine architecture (AMD64, ARM64).
-	arch = currentWinVer.processorArchitecture
-	# All publicly released Windows releases are represented by a winVersion.WinVersion instance.
-	# NVDA uses client release names for "releaseName" attribute.
-	# Specifically, NVDA obtains Windows 10/11 release names from Windows Registry.
-	winverName = currentWinVer.releaseName
-	# Report "Windows Server version" on servers.
-	if currentWinVer.productType != "workstation":
-		winverName = f"Windows Server {winverName.rpartition(' ')[-1]}"
-	# Announce build.revision.
-	buildRevision = f"{currentWinVer.build}.{currentWinVer.revision}"
-	# Translators: Presents Windows version (example output: "Windows 10 22H2 (AMD64) build 19045.5247").
-	info = _("{winVersion} ({cpuBit}) build {build}").format(
-		winVersion=winverName, cpuBit=arch, build=buildRevision
-	)
-	return info
 
 
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
