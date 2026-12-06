@@ -1031,14 +1031,28 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			try:
 				info = getInfo()
 			except Exception:  # noqa
-				queueHandler.queueFunction(queueHandler.eventQueue, ui.message, failureMessage)
+				queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, failureMessage, copy=False)
 				return
 			if copyToClipboard:
-				queueHandler.queueFunction(queueHandler.eventQueue, api.copyToClip, info, notify=True)
+				queueHandler.queueFunction(queueHandler.eventQueue, _deliverGpuMessage, info, copy=True)
 			else:
-				queueHandler.queueFunction(queueHandler.eventQueue, ui.message, info)
+				queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, info, copy=False)
 
 		threading.Thread(target=collect, name="resourceMonitorGpu", daemon=True).start()
+
+	def _deliverGpuMessage(self, info: str, *, copy: bool) -> None:
+		# Deferred callbacks run outside executeScript, so SpeechMode.onDemand would drop output.
+		isOnDemand = speech.getState().speechMode == speech.SpeechMode.onDemand
+		if isOnDemand:
+			speech.setSpeechMode(speech.SpeechMode.talk)
+		try:
+			if copy:
+				api.copyToClip(info, notify=True)
+			else:
+				ui.message(info)
+		finally:
+			if isOnDemand:
+				speech.setSpeechMode(speech.SpeechMode.onDemand)
 
 	def _getGpuInfo(self) -> str:
 		telemetry = collectGpuTelemetry(self._gpuProviders)
