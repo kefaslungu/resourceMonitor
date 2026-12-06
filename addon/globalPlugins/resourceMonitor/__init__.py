@@ -841,7 +841,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if info is None:
 			# Translators: Message reported when network traffic cannot be measured.
 			info = _("Unable to get network traffic information.")
-		self._deliverNetworkMessage(info, copy=copy)
+		queueBackgroundMessage(info, copy=copy)
 
 	@scriptHandler.script(
 		# Translators: Input help mode message about network traffic rate command in Resource Monitor.
@@ -879,7 +879,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				self._networkSamplePending = False
 				self._networkCopyRequested = False
 			# Translators: Reported when no network interface is connected, excluding local loopback interfaces.
-			self._deliverNetworkMessage(_("No connected network interfaces."), copy=copy)
+			queueBackgroundMessage(_("No connected network interfaces."), copy=copy)
 			return
 		startTime = time.monotonic()
 		core.callLater(
@@ -1031,9 +1031,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			try:
 				info = getInfo()
 			except Exception:  # noqa
-				queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, failureMessage, copy=False)
+				queueHandler.queueFunction(queueHandler.eventQueue, queueBackgroundMessage, failureMessage, copy=copyToClipboard)
 				return
-			queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, info, copy=copyToClipboard)
+			queueHandler.queueFunction(queueHandler.eventQueue, queueBackgroundMessage, info, copy=copyToClipboard)
 
 		threading.Thread(target=collect, name="resourceMonitorGpu", daemon=True).start()
 
