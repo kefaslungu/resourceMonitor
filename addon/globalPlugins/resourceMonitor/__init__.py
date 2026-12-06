@@ -320,6 +320,30 @@ def _decodeSSID(ssid: Any) -> str:
 	ssidBytes = string_at(addressof(ssid) + wlanapi.DOT11_SSID.SSID.offset, ssidLength)
 	return ssidBytes.decode("utf-8", errors="replace")
 
+# OS (operating system)/Windows version/info
+
+@functools.lru_cache(maxsize=1)
+def getWinVer() -> str:
+	# Obtain current Windows version.
+	# Windows version info (major.minor.build.servicePack.productType) comes from winVersion.getWinVer.
+	currentWinVer = winVersion.getWinVer()
+	# Announce actual machine architecture (AMD64, ARM64).
+	arch = currentWinVer.processorArchitecture
+	# All publicly released Windows releases are represented by a winVersion.WinVersion instance.
+	# NVDA uses client release names for "releaseName" attribute.
+	# Specifically, NVDA obtains Windows 10/11 release names from Windows Registry.
+	winverName = currentWinVer.releaseName
+	# Report "Windows Server version" on servers.
+	if currentWinVer.productType != "workstation":
+		winverName = f"Windows Server {winverName.rpartition(' ')[-1]}"
+	# Announce build.revision.
+	buildRevision = f"{currentWinVer.build}.{currentWinVer.revision}"
+	# Translators: Presents Windows version (example output: "Windows 10 22H2 (AMD64) build 19045.5247").
+	info = _("{winVersion} ({cpuBit}) build {build}").format(
+		winVersion=winverName, cpuBit=arch, build=buildRevision
+	)
+	return info
+
 # GPU info (usage/memory)
 
 def formatGpuTemperature(celsiusText: str) -> str:
@@ -376,30 +400,6 @@ def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
 			# Translators: Names one of several GPUs from the same vendor (example: NVIDIA GPU 2).
 			labels.append(_("{vendor} GPU {gpuNumber}").format(vendor=vendor, gpuNumber=seen[vendor]))
 	return labels
-
-# OS (operating system)/Windows version/info
-
-@functools.lru_cache(maxsize=1)
-def getWinVer() -> str:
-	# Obtain current Windows version.
-	# Windows version info (major.minor.build.servicePack.productType) comes from winVersion.getWinVer.
-	currentWinVer = winVersion.getWinVer()
-	# Announce actual machine architecture (AMD64, ARM64).
-	arch = currentWinVer.processorArchitecture
-	# All publicly released Windows releases are represented by a winVersion.WinVersion instance.
-	# NVDA uses client release names for "releaseName" attribute.
-	# Specifically, NVDA obtains Windows 10/11 release names from Windows Registry.
-	winverName = currentWinVer.releaseName
-	# Report "Windows Server version" on servers.
-	if currentWinVer.productType != "workstation":
-		winverName = f"Windows Server {winverName.rpartition(' ')[-1]}"
-	# Announce build.revision.
-	buildRevision = f"{currentWinVer.build}.{currentWinVer.revision}"
-	# Translators: Presents Windows version (example output: "Windows 10 22H2 (AMD64) build 19045.5247").
-	info = _("{winVersion} ({cpuBit}) build {build}").format(
-		winVersion=winverName, cpuBit=arch, build=buildRevision
-	)
-	return info
 
 # Add-on settings
 
