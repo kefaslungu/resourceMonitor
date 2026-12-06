@@ -1033,10 +1033,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			except Exception:  # noqa
 				queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, failureMessage, copy=False)
 				return
-			if copyToClipboard:
-				queueHandler.queueFunction(queueHandler.eventQueue, _deliverGpuMessage, info, copy=True)
-			else:
-				queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, info, copy=False)
+			queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, info, copy=copyToClipboard)
 
 		threading.Thread(target=collect, name="resourceMonitorGpu", daemon=True).start()
 
