@@ -175,6 +175,20 @@ def tryTrunk(n: float) -> int | float:
 		return int(n)
 	return n
 
+def queueBackgroundMessage(info: str, *, copy: bool) -> None:
+	# Deferred callbacks run outside executeScript, so SpeechMode.onDemand would drop output.
+	isOnDemand = speech.getState().speechMode == speech.SpeechMode.onDemand
+	if isOnDemand:
+		speech.setSpeechMode(speech.SpeechMode.talk)
+	try:
+		if copy:
+			api.copyToClip(info, notify=True)
+		else:
+			ui.message(info)
+	finally:
+		if isOnDemand:
+			speech.setSpeechMode(speech.SpeechMode.onDemand)
+
 # Network IO (traffic)/speed
 
 _NETWORK_SAMPLE_INTERVAL_MS = 500
@@ -803,20 +817,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._networkSamplePending = False
 			self._networkCopyRequested = False
 
-	def _deliverNetworkMessage(self, info: str, *, copy: bool) -> None:
-		# Deferred callbacks run outside executeScript, so SpeechMode.onDemand would drop output.
-		isOnDemand = speech.getState().speechMode == speech.SpeechMode.onDemand
-		if isOnDemand:
-			speech.setSpeechMode(speech.SpeechMode.talk)
-		try:
-			if copy:
-				api.copyToClip(info, notify=True)
-			else:
-				ui.message(info)
-		finally:
-			if isOnDemand:
-				speech.setSpeechMode(speech.SpeechMode.onDemand)
-
 	def _finishNetworkSample(
 		self,
 		token: int,
@@ -1036,20 +1036,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			queueHandler.queueFunction(queueHandler.eventQueue, self._deliverGpuMessage, info, copy=copyToClipboard)
 
 		threading.Thread(target=collect, name="resourceMonitorGpu", daemon=True).start()
-
-	def _deliverGpuMessage(self, info: str, *, copy: bool) -> None:
-		# Deferred callbacks run outside executeScript, so SpeechMode.onDemand would drop output.
-		isOnDemand = speech.getState().speechMode == speech.SpeechMode.onDemand
-		if isOnDemand:
-			speech.setSpeechMode(speech.SpeechMode.talk)
-		try:
-			if copy:
-				api.copyToClip(info, notify=True)
-			else:
-				ui.message(info)
-		finally:
-			if isOnDemand:
-				speech.setSpeechMode(speech.SpeechMode.onDemand)
 
 	def _getGpuInfo(self) -> str:
 		telemetry = collectGpuTelemetry(self._gpuProviders)
