@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nvdaaddons\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-11-30 07:12+0000\n"
-"PO-Revision-Date: 2026-11-30 07:15\n"
+"POT-Creation-Date: 2026-12-06 15:51+0000\n"
+"PO-Revision-Date: 2026-12-06 15:54\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Language: tr_TR\n"
@@ -17,267 +17,306 @@ msgstr ""
 "X-Crowdin-File: resourceMonitor.pot\n"
 "X-Crowdin-File-ID: 214\n"
 
-#. Translators: dialog text informing users about deprecation of NVDA+Shift+number row commands.
-#: addon\installTasks.py:22
-msgid "The NVDA+Shift+number row commands used to obtain individual resource information such as NVDA+Shift+1 for CPU load are deprecated.\n\n"
-"Please use Resource Monitor layer commands (NVDA+Shift+E followed by a shortcut key) to obtain resource information as follows:\n\n"
-"Overall resource usage: Space, CPU load: C, disk usage: D, GPU overview: G, GPU memory: Shift+G,\n\n"
-"memory usage: M, OS (Windows) version and architecture: O, system uptime: U, wi-fi status: W.\n\n"
-"After obtaining resource usage via the layer commands, press Escape to exit the layer.\n\n"
-"Note: you can assign keyboard shortcuts for individual Resource Monitor layer commands from input gestures dialog."
-msgstr "NVDA+Shift+Numara Satırı komutları, CPU yükü için NVDA+Shift+1 gibi bireysel kaynak bilgilerini elde etmek için kullanılıyordu. Artık kullanımdan kaldırılmıştır.\n\n"
-"Kaynak bilgilerini elde etmek için lütfen Kaynak İzleme katman komutlarını (NVDA+Shift+E ardından bir kısayol tuşu) aşağıdaki gibi kullanın:\n\n"
-"Genel kaynak kullanımı: Aralık, CPU yükü: C, disk kullanımı: D, GPU genel görünümü: G, GPU belleği: Shift+G,\n\n"
-"Bellek kullanımı: M, İşletim sistemi (Windows) sürümü ve mimarisi: O, Sistem çalışma süresi: U, Wi-Fi durumu: W.\n\n"
-"Katman komutları aracılığıyla kaynak kullanımını elde ettikten sonra, katmandan çıkmak için Escape tuşuna basın.\n\n"
-"Not: Girdi hareketleri iletişim kutusundan, Kaynak İzleme katman komutları için klavye kısayolları atayabilirsiniz."
+#. Translators: Network transfer rate in bytes per second (example: 512 bytes per second).
+#: addon\globalPlugins\resourceMonitor\__init__.py:207
+#, python-brace-format
+msgid "{rate} byte per second"
+msgid_plural "{rate} bytes per second"
+msgstr[0] "{rate} bayt/saniye"
+msgstr[1] "{rate} bayt/saniye"
 
-#. Translators: dialog title for NVDA+Shift+number row commands deprecation/warning notice.
-#: addon\installTasks.py:30
-msgid "Resource Monitor commands warning"
-msgstr "Kaynak İzleme komutları uyarısı"
+#. Translators: Network transfer rate in scaled byte units (example: 1.50 MB per second).
+#: addon\globalPlugins\resourceMonitor\__init__.py:209
+#, python-brace-format
+msgid "{rate} per second"
+msgstr "saniye başına {rate}"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:70
+#. Translators: Reported when no network interface has traffic during sampling.
+#: addon\globalPlugins\resourceMonitor\__init__.py:232
+msgid "No network traffic."
+msgstr "Ağ trafiği yok."
+
+#. Translators: Shows receive and send rates for an active network interface
+#. (example: WLAN: receive 1.50 MB per second, send 128.00 KB per second.).
+#: addon\globalPlugins\resourceMonitor\__init__.py:237
+#, python-brace-format
+msgid "{interface}: receive {receiveRate}, send {sendRate}."
+msgstr "{interface}: alma hızı {receiveRate}, gönderim hızı {sendRate}."
+
+#: addon\globalPlugins\resourceMonitor\__init__.py:260
 msgid "No authentication (Open)"
 msgstr "Kimlik doğrulama yok (Açık)"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:96
+#: addon\globalPlugins\resourceMonitor\__init__.py:286
 #, python-brace-format
 msgid "Connected to {}"
 msgstr "{} ağına bağlanıldı"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:106
+#: addon\globalPlugins\resourceMonitor\__init__.py:296
 #, python-brace-format
 msgid "Disconnected from {}"
 msgstr "{} ağ bağlantısı kesildi"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:111
+#: addon\globalPlugins\resourceMonitor\__init__.py:301
 msgid "A wireless device has been enabled"
 msgstr "Bir kablosuz cihaz etkinleştirildi"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:117
+#: addon\globalPlugins\resourceMonitor\__init__.py:307
 msgid "A wireless device has been disabled"
 msgstr "Bir kablosuz cihaz devre dışı bırakıldı"
 
+#. Translators: Presents Windows version (example output: "Windows 10 22H2 (AMD64) build 19045.5247").
+#: addon\globalPlugins\resourceMonitor\__init__.py:342
+#, python-brace-format
+msgid "{winVersion} ({cpuBit}) build {build}"
+msgstr "{winVersion} ({cpuBit}) Yapı {build}"
+
 #. Translators: Fahrenheit temperature unit symbol appended to a GPU temperature value.
-#: addon\globalPlugins\resourceMonitor\__init__.py:263
+#: addon\globalPlugins\resourceMonitor\__init__.py:360
 msgid "degrees Fahrenheit"
 msgstr "derece Fahrenheit"
 
 #. Translators: Celsius temperature unit symbol appended to a GPU temperature value.
-#: addon\globalPlugins\resourceMonitor\__init__.py:267
+#: addon\globalPlugins\resourceMonitor\__init__.py:364
 msgid "degrees Celsius"
 msgstr "santigrat derece"
 
 #. Translators: Shows GPU memory usage (example: 2.00 GB of 8.00 GB used (25%)).
-#: addon\globalPlugins\resourceMonitor\__init__.py:283
+#: addon\globalPlugins\resourceMonitor\__init__.py:379
 #, python-brace-format
 msgid "{used} of {total} used ({percent}%)"
 msgstr "{used} bölü {total} kullanılıyor (%{percent})"
+
+#. Translators: Names a GPU whose vendor is unknown (example: GPU 1).
+#: addon\globalPlugins\resourceMonitor\__init__.py:395
+#, python-brace-format
+msgid "GPU {gpuNumber}"
+msgstr "GPU {gpuNumber}"
+
+#. Translators: Names a GPU by its vendor (example: Intel GPU).
+#: addon\globalPlugins\resourceMonitor\__init__.py:398
+#, python-brace-format
+msgid "{vendor} GPU"
+msgstr "{vendor} GPU"
+
+#. Translators: Names one of several GPUs from the same vendor (example: NVIDIA GPU 2).
+#: addon\globalPlugins\resourceMonitor\__init__.py:401
+#, python-brace-format
+msgid "{vendor} GPU {gpuNumber}"
+msgstr "{vendor} GPU {gpuNumber}"
 
 #. Translators: Category title for Resource Monitor settings in NVDA's settings dialog.
 #. Translators: The gestures category for this add-on in input gestures dialog.
 #. Add-on summary/title, usually the user visible name of the add-on
 #. Translators: Summary/title for this add-on
 #. to be shown on installation and add-on information found in add-on store
-#: addon\globalPlugins\resourceMonitor\__init__.py:292
-#: addon\globalPlugins\resourceMonitor\__init__.py:422
-#: addon\globalPlugins\resourceMonitor\__init__.py:555 buildVars.py:21
+#: addon\globalPlugins\resourceMonitor\__init__.py:408
+#: addon\globalPlugins\resourceMonitor\__init__.py:515
+#: addon\globalPlugins\resourceMonitor\__init__.py:657 buildVars.py:21
 msgid "Resource Monitor"
 msgstr "Kaynak İzleme"
 
 #. Translators: Label for a combo box to select the Resource Monitor layer entry modekey presses.
-#: addon\globalPlugins\resourceMonitor\__init__.py:298
+#: addon\globalPlugins\resourceMonitor\__init__.py:414
 msgid "Lock Resource Monitor &layer when the layer command is pressed:"
-msgstr ""
+msgstr "Komut katmanı tuşuna bası&ldığında Kaynak İzleme katmanını kilitle:"
 
 #. Translators: Continuous mode (enter layer mode in one press, report resource info, press Escape to exit)
-#: addon\globalPlugins\resourceMonitor\__init__.py:301
+#: addon\globalPlugins\resourceMonitor\__init__.py:417
 msgid "once"
 msgstr "bir defa"
 
 #. Translators: Reporting mode (press layer command, report one resource info, exit immediatley,
 #. press multiple times to lock the layer; default mode)
-#: addon\globalPlugins\resourceMonitor\__init__.py:304
+#: addon\globalPlugins\resourceMonitor\__init__.py:420
 msgid "repeatedly"
 msgstr "sürekli"
 
 #. Translators: Label for a combo box to select the unit used to report GPU temperature.
-#: addon\globalPlugins\resourceMonitor\__init__.py:315
+#: addon\globalPlugins\resourceMonitor\__init__.py:431
 msgid "GPU &temperature unit:"
 msgstr "GPU ve sıcaklık birimi:"
 
 #. Translators: An option in the GPU temperature unit combo box.
-#: addon\globalPlugins\resourceMonitor\__init__.py:317
+#: addon\globalPlugins\resourceMonitor\__init__.py:433
 msgid "Celsius"
 msgstr "Santigrat"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:317
+#: addon\globalPlugins\resourceMonitor\__init__.py:433
 msgid "Fahrenheit"
 msgstr "Fahrenheit"
 
 #. Translators: Label for a combo box to select the wi-fi status notification.
-#: addon\globalPlugins\resourceMonitor\__init__.py:333
+#: addon\globalPlugins\resourceMonitor\__init__.py:449
 msgid "&Wi-fi connect/disconnect status notification:"
 msgstr "&Wi-Fi bağlanma/bağlantı kesme durum bildirimi:"
 
 #. Translators: An option in the wi-fi status notification combo box.
-#: addon\globalPlugins\resourceMonitor\__init__.py:335
+#: addon\globalPlugins\resourceMonitor\__init__.py:451
 msgid "off"
 msgstr "kapalı"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:335
+#: addon\globalPlugins\resourceMonitor\__init__.py:451
 msgid "message"
 msgstr "bildirim"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:335
+#: addon\globalPlugins\resourceMonitor\__init__.py:451
 msgid "sound"
 msgstr "ses"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:335
+#: addon\globalPlugins\resourceMonitor\__init__.py:451
 msgid "message and sound"
 msgstr "bildirim ve ses"
 
-#. Translators: Label for a combo box to select the notation style used to report memory and disk sizes.
-#: addon\globalPlugins\resourceMonitor\__init__.py:351
-msgid "Memory and disk size &notation:"
-msgstr "Bellek ve disk boyutu g&österimi:"
+#. Translators: Label for a combo box controlling units for memory, disk sizes, and network rates.
+#: addon\globalPlugins\resourceMonitor\__init__.py:467
+msgid "Data unit &notation:"
+msgstr "Veri birimi g&österimi:"
 
 #. Translators: Traditional binary size notation (example: 1K, 1M, 1G).
-#: addon\globalPlugins\resourceMonitor\__init__.py:354
+#: addon\globalPlugins\resourceMonitor\__init__.py:470
 msgid "Traditional (K, M, G)"
 msgstr "Geleneksel (K, M, G)"
 
 #. Translators: Alternative binary size notation with unit suffix (example: 1 KB, 1 MB, 1 GB).
-#: addon\globalPlugins\resourceMonitor\__init__.py:356
+#: addon\globalPlugins\resourceMonitor\__init__.py:472
 msgid "Alternative (KB, MB, GB)"
 msgstr "Alternatif (KB, MB, GB)"
 
 #. Translators: Verbose size notation with full unit names (example: 1 kilobyte, 1 megabyte).
-#: addon\globalPlugins\resourceMonitor\__init__.py:358
+#: addon\globalPlugins\resourceMonitor\__init__.py:474
 msgid "Verbose (kilobytes, megabytes)"
 msgstr "Ayrıntılı (kilobayt, megabayt)"
 
 #. Translators: IEC binary size notation (example: 1Ki, 1Mi, 1Gi).
-#: addon\globalPlugins\resourceMonitor\__init__.py:360
+#: addon\globalPlugins\resourceMonitor\__init__.py:476
 msgid "IEC (Ki, Mi, Gi)"
 msgstr "IEC (Ki, Mi, Gi)"
 
 #. Translators: SI decimal size notation where 1 KB = 1000 bytes (example: 1K, 1M, 1G).
-#: addon\globalPlugins\resourceMonitor\__init__.py:362
+#: addon\globalPlugins\resourceMonitor\__init__.py:478
 msgid "SI decimal (K, M, G)"
 msgstr "SI ondalık sistemi (K, M, G)"
 
-#. Translators: Presents Windows version (example output: "Windows 10 22H2 (AMD64) build 19045.5247").
-#: addon\globalPlugins\resourceMonitor\__init__.py:414
-#, python-brace-format
-msgid "{winVersion} ({cpuBit}) build {build}"
-msgstr "{winVersion} ({cpuBit}) Yapı {build}"
-
 #. Translators: Input help mode message for entering the Resource Monitor command layer.
-#: addon\globalPlugins\resourceMonitor\__init__.py:543
+#: addon\globalPlugins\resourceMonitor\__init__.py:645
 msgid "Enter the Resource Monitor command layer."
 msgstr "Kaynak İzleme komut katmanına girer."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:566
+#: addon\globalPlugins\resourceMonitor\__init__.py:668
 msgid "Presents used ram and average processor load. If pressed twice, copies the information to the clipboard."
 msgstr "Kullanılan RAM miktarını ve ortalama işlemci yükünü gösterir. İki kez basıldığında bilgileri panoya kopyalar."
 
 #. Translators: presents the overall summary of resource usage, such as CPU load and RAM usage.
-#: addon\globalPlugins\resourceMonitor\__init__.py:573
+#: addon\globalPlugins\resourceMonitor\__init__.py:675
 #, python-brace-format
 msgid "{ramPercent}% RAM used, CPU at {cpuPercent}%."
 msgstr "yüzde {ramPercent} RAM kullanılan, CPU:  %{cpuPercent}."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:584
+#: addon\globalPlugins\resourceMonitor\__init__.py:686
 msgid "Presents the average processor load and the load of each core. If pressed twice, copies the information to the clipboard."
 msgstr "Ortalama işlemci yükünü ve her çekirdeğin yükünü seslendirir. İki kez basıldığında bilgiler panoya kopyalanır."
 
 #. Translators: Shows average load of CPU cores (example: core 1, 50%).
-#: addon\globalPlugins\resourceMonitor\__init__.py:595
+#: addon\globalPlugins\resourceMonitor\__init__.py:697
 #, python-brace-format
 msgid "Core {coreNumber}: {corePercent}%"
 msgstr "Çekirdek {coreNumber}: yüzde {corePercent}"
 
 #. Translators: Shows average load of the processor on single-core systems.
-#: addon\globalPlugins\resourceMonitor\__init__.py:602
+#: addon\globalPlugins\resourceMonitor\__init__.py:704
 #, python-brace-format
 msgid "{avgLoad}% CPU load."
 msgstr "%{avgLoad} CPU yükü."
 
 #. Translators: Shows average load of the processor and the load for each core on multi-core systems.
-#: addon\globalPlugins\resourceMonitor\__init__.py:605
+#: addon\globalPlugins\resourceMonitor\__init__.py:707
 #, python-brace-format
 msgid "{avgLoad}% average CPU load, {cores}."
 msgstr "%{avgLoad} ortalama CPU yükü, YUO{cores}."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:616
+#: addon\globalPlugins\resourceMonitor\__init__.py:718
 msgid "Presents the used and total space for both physical and virtual ram. If pressed twice, copies the information to the clipboard."
 msgstr "Hem fiziksel hem de sanal ram için kullanılmakta olan ve toplam alanı seslendirir. İki kez basıldığında bilgiler panoya kopyalanır."
 
 #. Translators: Shows RAM (physical memory) usage.
-#: addon\globalPlugins\resourceMonitor\__init__.py:626
+#: addon\globalPlugins\resourceMonitor\__init__.py:728
 #, python-brace-format
 msgid "Physical: {physicalUsed} of {physicalTotal} used ({physicalPercent}%). "
 msgstr "Fiziksel: {physicalUsed} bölü {physicalTotal} kullanılıyor (%{physicalPercent}). "
 
 #. Translators: Shows virtual memory usage.
-#: addon\globalPlugins\resourceMonitor\__init__.py:634
+#: addon\globalPlugins\resourceMonitor\__init__.py:736
 #, python-brace-format
 msgid "Virtual: {virtualUsed} of {virtualTotal} used ({virtualPercent}%)."
 msgstr "Sanal: {virtualUsed} bölü {virtualTotal} kullanılıyor (%{virtualPercent})."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:647
+#: addon\globalPlugins\resourceMonitor\__init__.py:749
 msgid "Presents the used and total space of the fixed (built-in), removable, and mapped network drives on this computer. If pressed twice, copies the information to the clipboard."
 msgstr "Bu bilgisayardaki sabit (yerleşik), çıkarılabilir ve eşlenmiş ağ sürücülerinin kullanılan ve toplam alanlarını gösterir. İki kez basıldığında, bilgileri panoya kopyalar."
 
 #. Translators: Reported when a mapped network drive is currently unreachable.
-#: addon\globalPlugins\resourceMonitor\__init__.py:675
+#: addon\globalPlugins\resourceMonitor\__init__.py:777
 #, python-brace-format
 msgid "{driveName} (network drive): not available."
 msgstr "{driveName} (ağ sürücüsü): kullanılamıyor."
 
 #. Translators: word used to describe a mapped network drive.
-#: addon\globalPlugins\resourceMonitor\__init__.py:678
+#: addon\globalPlugins\resourceMonitor\__init__.py:780
 msgid "network"
 msgstr "ağ"
 
 #. Translators: Shows drive letter, type of drive (fixed, removable, or network),
 #. used capacity and total capacity of a drive
 #. (example: C drive, ntfs; 40 GB of 100 GB used (40%).
-#: addon\globalPlugins\resourceMonitor\__init__.py:683
+#: addon\globalPlugins\resourceMonitor\__init__.py:785
 #, python-brace-format
 msgid "{driveName} ({driveType} drive): {usedSpace} of {totalSpace} used ({percent}%)."
 msgstr "{driveName} ({driveType} sürücüsü): {totalSpace} alanın {usedSpace}’si kullanıldı ({percent}%)."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:698
-#: addon\globalPlugins\resourceMonitor\__init__.py:709
+#. Translators: Message reported when network traffic cannot be measured.
+#: addon\globalPlugins\resourceMonitor\__init__.py:843
+#: addon\globalPlugins\resourceMonitor\__init__.py:873
+msgid "Unable to get network traffic information."
+msgstr "Ağ trafiği bilgileri alınamıyor."
+
+#: addon\globalPlugins\resourceMonitor\__init__.py:849
+msgid "Presents receive and send rates for active network interfaces. If pressed twice, copies the information to the clipboard."
+msgstr "Aktif ağ arayüzleri için alma ve gönderme hızlarını gösterir. İki kez basıldığında, bilgileri panoya kopyalar."
+
+#. Translators: Reported when no network interface is connected, excluding local loopback interfaces.
+#: addon\globalPlugins\resourceMonitor\__init__.py:882
+msgid "No connected network interfaces."
+msgstr "Bağlı ağ arayüzü yok."
+
+#: addon\globalPlugins\resourceMonitor\__init__.py:895
+#: addon\globalPlugins\resourceMonitor\__init__.py:906
 msgid "No wireless devices"
 msgstr "Kablosuz cihaz yok"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:699
+#: addon\globalPlugins\resourceMonitor\__init__.py:896
 msgid "Unable to get wireless information"
 msgstr "Kablosuz ağ bilgisine erişilemiyor"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:711
+#: addon\globalPlugins\resourceMonitor\__init__.py:908
 msgid "No wireless connections"
 msgstr "Kablosuz bağlantı yok"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:734
+#: addon\globalPlugins\resourceMonitor\__init__.py:931
 #, python-brace-format
 msgid "Connected to {}, signal strength: {}%, security type: {}"
 msgstr "{} ile bağlı, sinyal gücü: %{}, güvenlik türü: {}"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:752
+#: addon\globalPlugins\resourceMonitor\__init__.py:949
 msgid "Announces the system's wireless network name (SSID), connection strength, and security  protocol. If pressed twice, copies the information to the clipboard."
 msgstr "Sistemin kablosuz ağ adını (SSID), bağlantı gücünü ve güvenlik protokolünü seslendirir. İki kez basıldığında bilgiler panoya kopyalanır."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:767
+#: addon\globalPlugins\resourceMonitor\__init__.py:964
 msgid "Announces the operating system (Windows) version in use. If pressed twice, copies the information to the clipboard."
 msgstr "Kullanılan işletim sistemi (Windows) sürümünü bildirir. İki kez basıldığında, bilgiyi panoya kopyalar."
 
 #. Translators: system uptime in days.
-#: addon\globalPlugins\resourceMonitor\__init__.py:791
+#: addon\globalPlugins\resourceMonitor\__init__.py:988
 #, python-brace-format
 msgid "{days:d} day"
 msgid_plural "{days:d} days"
@@ -285,7 +324,7 @@ msgstr[0] "{days:d} gün"
 msgstr[1] "{days:d} gün"
 
 #. Translators: system uptime in hours.
-#: addon\globalPlugins\resourceMonitor\__init__.py:795
+#: addon\globalPlugins\resourceMonitor\__init__.py:992
 #, python-brace-format
 msgid "{hours:d} hour"
 msgid_plural "{hours:d} hours"
@@ -293,7 +332,7 @@ msgstr[0] "{hours:d} saat"
 msgstr[1] "{hours:d} saat"
 
 #. Translators: system uptime in minutes.
-#: addon\globalPlugins\resourceMonitor\__init__.py:799
+#: addon\globalPlugins\resourceMonitor\__init__.py:996
 #, python-brace-format
 msgid "{minutes:d} minute"
 msgid_plural "{minutes:d} minutes"
@@ -301,68 +340,72 @@ msgstr[0] "{minutes:d} dakika"
 msgstr[1] "{minutes:d} dakika"
 
 #. Translators: system uptime in seconds.
-#: addon\globalPlugins\resourceMonitor\__init__.py:803
+#: addon\globalPlugins\resourceMonitor\__init__.py:1000
 #, python-brace-format
 msgid "{seconds:d} second"
 msgid_plural "{seconds:d} seconds"
 msgstr[0] "{seconds:d} saniye"
 msgstr[1] "{seconds:d} saniye"
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:810
+#: addon\globalPlugins\resourceMonitor\__init__.py:1007
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
 msgstr "Sistemin çalışma süresini seslendirir. İki kez basıldığında bilgiler panoya kopyalanır."
 
 #. Translators: Obtaining uptime failed
-#: addon\globalPlugins\resourceMonitor\__init__.py:824
+#: addon\globalPlugins\resourceMonitor\__init__.py:1021
 msgid "Failed to get the system's uptime."
 msgstr "Sistemin açık olduğu zaman bilgisi alınamadı."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:840
-#, python-brace-format
-msgid "GPU {gpuNumber}: usage {usage}%, temp {temperature}."
-msgstr "GPU {gpuNumber}: kullanım {usage}%, sıcaklık {temperature}."
-
-#: addon\globalPlugins\resourceMonitor\__init__.py:850
-#: addon\globalPlugins\resourceMonitor\__init__.py:907
+#: addon\globalPlugins\resourceMonitor\__init__.py:1046
+#: addon\globalPlugins\resourceMonitor\__init__.py:1094
 msgid "No GPU information available."
 msgstr "GPU bilgisi mevcut değil."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:852
+#: addon\globalPlugins\resourceMonitor\__init__.py:1048
 msgid "Unable to get GPU information."
 msgstr "GPU bilgisi alınamıyor."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:853
-#: addon\globalPlugins\resourceMonitor\__init__.py:910
-msgid "No GPU data available."
-msgstr "GPU verisi yok."
+#. Translators: Shows GPU usage when temperature is unavailable (example: Intel GPU: usage 10%.)
+#: addon\globalPlugins\resourceMonitor\__init__.py:1055
+#, python-brace-format
+msgid "{gpuLabel}: usage {usage}%."
+msgstr "{gpuLabel}: kullanım %{usage}."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:858
+#. Translators: Shows GPU usage and temperature (example: NVIDIA GPU: usage 10%, temp 40 degrees Celsius.)
+#: addon\globalPlugins\resourceMonitor\__init__.py:1063
+#, python-brace-format
+msgid "{gpuLabel}: usage {usage}%, temp {temperature}."
+msgstr "{gpuLabel}: kullanım %{usage}, sıcaklık {temperature}."
+
+#: addon\globalPlugins\resourceMonitor\__init__.py:1074
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
 msgstr "GPU kullanımını ve sıcaklığını seslendirir. İki kez basıldığında bilgiler panoya kopyalanır."
 
-#. noqa
 #. Translators: Message reported when the GPU command fails unexpectedly.
-#: addon\globalPlugins\resourceMonitor\__init__.py:873
+#: addon\globalPlugins\resourceMonitor\__init__.py:1087
 msgid "Failed to get GPU information."
 msgstr "GPU bilgileri alınamadı."
 
-#. Translators: Shows GPU memory usage (example: GPU 1: 2.00 GB of 8.00 GB used (25%)).
-#: addon\globalPlugins\resourceMonitor\__init__.py:898
-#, python-brace-format
-msgid "GPU {gpuNumber}: {memoryInfo}."
-msgstr "GPU {gpuNumber}: {memoryInfo}."
-
-#: addon\globalPlugins\resourceMonitor\__init__.py:909
+#: addon\globalPlugins\resourceMonitor\__init__.py:1096
 msgid "Unable to get GPU memory information."
 msgstr "GPU bellek bilgisi alınamıyor."
 
-#: addon\globalPlugins\resourceMonitor\__init__.py:915
+#. Translators: Shows GPU memory usage (example: Intel GPU: 2.00 GB of 8.00 GB used (25%)).
+#: addon\globalPlugins\resourceMonitor\__init__.py:1104
+#, python-brace-format
+msgid "{gpuLabel}: {memoryInfo}."
+msgstr "{gpuLabel}: {memoryInfo}."
+
+#: addon\globalPlugins\resourceMonitor\__init__.py:1110
+msgid "No GPU data available."
+msgstr "GPU verisi yok."
+
+#: addon\globalPlugins\resourceMonitor\__init__.py:1116
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
 msgstr "GPU bellek kullanımını seslendirir. İki kez basıldığında bilgiler panoya kopyalanır."
 
-#. noqa
 #. Translators: Message reported when the GPU memory command fails unexpectedly.
-#: addon\globalPlugins\resourceMonitor\__init__.py:930
+#: addon\globalPlugins\resourceMonitor\__init__.py:1129
 msgid "Failed to get GPU memory information."
 msgstr "GPU bellek bilgisi alınamadı."
 
@@ -378,6 +421,13 @@ msgstr "CPU yükünü, bellek kullanımını, disk kullanım durumunu ve daha fa
 msgid "* NVDA 2026.3.2 or later is required.\n"
 "* Fully transitioned to Resource Monitor layer commands set. As a result, NVDA+Shift+number row commands are removed (individual resource info commands can be assigned from input gestures dialog).\n"
 "* Added a layer commands mode to let NVDA announce resource information and then immediately deactivate the layer. Pressing the layer entry command repeatedly will lock the layer mode as in previous add-on releases.\n"
-"* Added layer entry setting to configure behavior of layer mode locking (default behavior is to lock the layer mode when layer entry command is pressed once)."
-msgstr ""
+"* Added layer entry setting to configure behavior of layer mode locking (default behavior is to lock the layer mode when layer entry command is pressed once).\n"
+"* Added a new command (layer command, N and an unassigned command) to announce network traffic (bytes sent/received) for connected network interfaces (contributed by cary-rowen).\n"
+"* Expanded GPU usage and memory reporting support to include Intel, AMD, and Qualcomm GPUs. Temperature reporting still requires Nvidia GPUs (contributed by hexxbyte)."
+msgstr "* NVDA 2026.3.2 veya daha yeni bir sürüm gerekli..\n"
+"* Kaynak İzleme komut katman setine tamamen geçiş yapıldı. Sonuç olarak, NVDA+Shift+sayı satırı komutları kaldırıldı (bireysel kaynak bilgisi komutları, girdi hareketleri iletişim kutusundan atanabilir).\n"
+"* NVDA'nın kaynak bilgilerini duyurmasına ve ardından katmanı hemen devre dışı bırakmasına olanak tanıyan bir komut katmanı kipi eklendi. Önceki eklenti sürümlerinde olduğu gibi, katman giriş komutuna art arda basılması katman kipini kilitleyecektir.\n"
+"* Katman kipini kilitleme davranışını yapılandırmak için katman giriş ayarı eklendi (varsayılan davranış, katman giriş komutuna bir kez basıldığında katman kipini kilitlemektir).\n"
+"* Bağlı ağ arayüzleri için ağ trafiğini (gönderilen/alınan baytlar) duyurmak üzere yeni bir komut (katman komutu, N ve atanmamış bir komut) eklendi (cary-rowen tarafından katkıda bulunuldu).\n"
+"* Intel, AMD ve Qualcomm GPU'larını da kapsayacak şekilde genişletilmiş GPU kullanım ve bellek bildirme desteği eklendi. Sıcaklık raporlaması için hala Nvidia GPU'ları gerekiyor (hexxbyte tarafından katkıda bulunuldu)."
 
