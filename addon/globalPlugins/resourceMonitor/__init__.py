@@ -175,6 +175,73 @@ def tryTrunk(n: float) -> int | float:
 		return int(n)
 	return n
 
+# Network IO (traffic)/speed
+
+_NETWORK_SAMPLE_INTERVAL_MS = 500
+
+def getNetworkCounters() -> dict[str, Any]:
+	addresses = psutil.net_if_addrs()
+	interfaces = {
+		name
+		for name, stats in psutil.net_if_stats().items()
+		if stats.isup
+		and not any(
+			address.family in (socket.AF_INET, socket.AF_INET6)
+			and ipaddress.ip_address(address.address).is_loopback
+			for address in addresses.get(name, ())
+		)
+	}
+	if not interfaces:
+		return {}
+	counters = psutil.net_io_counters(pernic=True, nowrap=False)
+	interfaces &= counters.keys()
+	if not interfaces:
+		raise RuntimeError("No counters for connected network interfaces")
+	return {name: counters[name] for name in interfaces}
+
+def formatNetworkRate(bytesPerSecond: float) -> str:
+	sizeSystem = _getMemorySizeSystem()
+	if bytesPerSecond < (1000 if sizeSystem is si else 1024):
+		amount = round(max(0.0, bytesPerSecond))
+		# Translators: Network transfer rate in bytes per second (example: 512 bytes per second).
+		return ngettext("{rate} byte per second", "{rate} bytes per second", amount).format(rate=amount)
+	# Translators: Network transfer rate in scaled byte units (example: 1.50 MB per second).
+	return _("{rate} per second").format(rate=size(bytesPerSecond, sizeSystem))
+
+def formatNetworkTraffic(
+	before: Mapping[str, Any],
+	after: Mapping[str, Any],
+	elapsed: float,
+) -> str | None:
+	if elapsed <= 0 or not before or before.keys() != after.keys():
+		return None
+	activeInterfaces: list[tuple[str, float, float]] = []
+	for interfaceName, afterStats in after.items():
+		beforeStats = before[interfaceName]
+		recvDelta = afterStats.bytes_recv - beforeStats.bytes_recv
+		sentDelta = afterStats.bytes_sent - beforeStats.bytes_sent
+		if recvDelta < 0 or sentDelta < 0:
+			return None
+		recvRate = recvDelta / elapsed
+		sentRate = sentDelta / elapsed
+		if round(recvRate) == 0 and round(sentRate) == 0:
+			continue
+		activeInterfaces.append((interfaceName, recvRate, sentRate))
+	if not activeInterfaces:
+		# Translators: Reported when no network interface has traffic during sampling.
+		return _("No network traffic.")
+	activeInterfaces.sort(key=lambda item: (-(item[1] + item[2]), item[0].casefold()))
+	return " ".join(
+		# Translators: Shows receive and send rates for an active network interface
+		# (example: WLAN: receive 1.50 MB per second, send 128.00 KB per second.).
+		_("{interface}: receive {receiveRate}, send {sendRate}.").format(
+			interface=interfaceName,
+			receiveRate=formatNetworkRate(recvRate),
+			sendRate=formatNetworkRate(sentRate),
+		)
+		for interfaceName, recvRate, sentRate in activeInterfaces
+	)
+
 # Wi-fi
 
 # Play a message and/or a sound.
@@ -309,73 +376,6 @@ def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
 			# Translators: Names one of several GPUs from the same vendor (example: NVIDIA GPU 2).
 			labels.append(_("{vendor} GPU {gpuNumber}").format(vendor=vendor, gpuNumber=seen[vendor]))
 	return labels
-
-# Network IO (traffic)/speed
-
-_NETWORK_SAMPLE_INTERVAL_MS = 500
-
-def getNetworkCounters() -> dict[str, Any]:
-	addresses = psutil.net_if_addrs()
-	interfaces = {
-		name
-		for name, stats in psutil.net_if_stats().items()
-		if stats.isup
-		and not any(
-			address.family in (socket.AF_INET, socket.AF_INET6)
-			and ipaddress.ip_address(address.address).is_loopback
-			for address in addresses.get(name, ())
-		)
-	}
-	if not interfaces:
-		return {}
-	counters = psutil.net_io_counters(pernic=True, nowrap=False)
-	interfaces &= counters.keys()
-	if not interfaces:
-		raise RuntimeError("No counters for connected network interfaces")
-	return {name: counters[name] for name in interfaces}
-
-def formatNetworkRate(bytesPerSecond: float) -> str:
-	sizeSystem = _getMemorySizeSystem()
-	if bytesPerSecond < (1000 if sizeSystem is si else 1024):
-		amount = round(max(0.0, bytesPerSecond))
-		# Translators: Network transfer rate in bytes per second (example: 512 bytes per second).
-		return ngettext("{rate} byte per second", "{rate} bytes per second", amount).format(rate=amount)
-	# Translators: Network transfer rate in scaled byte units (example: 1.50 MB per second).
-	return _("{rate} per second").format(rate=size(bytesPerSecond, sizeSystem))
-
-def formatNetworkTraffic(
-	before: Mapping[str, Any],
-	after: Mapping[str, Any],
-	elapsed: float,
-) -> str | None:
-	if elapsed <= 0 or not before or before.keys() != after.keys():
-		return None
-	activeInterfaces: list[tuple[str, float, float]] = []
-	for interfaceName, afterStats in after.items():
-		beforeStats = before[interfaceName]
-		recvDelta = afterStats.bytes_recv - beforeStats.bytes_recv
-		sentDelta = afterStats.bytes_sent - beforeStats.bytes_sent
-		if recvDelta < 0 or sentDelta < 0:
-			return None
-		recvRate = recvDelta / elapsed
-		sentRate = sentDelta / elapsed
-		if round(recvRate) == 0 and round(sentRate) == 0:
-			continue
-		activeInterfaces.append((interfaceName, recvRate, sentRate))
-	if not activeInterfaces:
-		# Translators: Reported when no network interface has traffic during sampling.
-		return _("No network traffic.")
-	activeInterfaces.sort(key=lambda item: (-(item[1] + item[2]), item[0].casefold()))
-	return " ".join(
-		# Translators: Shows receive and send rates for an active network interface
-		# (example: WLAN: receive 1.50 MB per second, send 128.00 KB per second.).
-		_("{interface}: receive {receiveRate}, send {sendRate}.").format(
-			interface=interfaceName,
-			receiveRate=formatNetworkRate(recvRate),
-			sendRate=formatNetworkRate(sentRate),
-		)
-		for interfaceName, recvRate, sentRate in activeInterfaces
-	)
 
 # OS (operating system)/Windows version/info
 
