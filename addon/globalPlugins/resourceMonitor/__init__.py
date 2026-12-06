@@ -46,6 +46,7 @@ from .gpu import BaseGpuProvider, GpuTelemetry, collectGpuTelemetry, getGpuProvi
 
 addonHandler.initTranslation()
 
+# Constants and functions useful for various resource usage reporting features
 
 MODULE_DIR = os.path.dirname(__file__)
 
@@ -61,85 +62,7 @@ confspec = {
 if "resourceMonitor" not in config.conf.spec:
 	config.configSections.registerSection("resourceMonitor", confspec, isBaseOnly=True)
 
-# Play a message and/or a sound.
-# This is mostly used for wi-fi status.
-def message(text: str, fileName: str) -> None:
-	wifiNotification = config.conf["resourceMonitor"].get("wifiStatusNotification", "both")
-	if wifiNotification in ("message", "both"):
-		ui.message(text)
-	if wifiNotification in ("sound", "both"):
-		path = os.path.join(MODULE_DIR, fileName)
-		if os.path.exists(path):
-			winsound.PlaySound(path, winsound.SND_ASYNC)
-
-
-try:
-	SECURITY_TYPE = {
-		wlanapi.DOT11_AUTH_ALGO_80211_OPEN: _("No authentication (Open)"),
-		wlanapi.DOT11_AUTH_ALGO_80211_SHARED_KEY: "WEP",
-		wlanapi.DOT11_AUTH_ALGO_WPA: "WPA-Enterprise",
-		wlanapi.DOT11_AUTH_ALGO_WPA_PSK: "WPA-PSK",
-		wlanapi.DOT11_AUTH_ALGO_RSNA: "WPA2-Enterprise",
-		wlanapi.DOT11_AUTH_ALGO_RSNA_PSK: "WPA2-PSK",
-		wlanapi.DOT11_AUTH_ALGO_WPA3_ENT_192: "WPA3-Enterprise-192bit",
-		wlanapi.DOT11_AUTH_ALGO_WPA3_SAE: "WPA3-SAE",
-		wlanapi.DOT11_AUTH_ALGO_OWE: "OWE",
-		wlanapi.DOT11_AUTH_ALGO_WPA3_ENT: "WPA3-Enterprise",
-	}
-
-	@wlanapi.WLAN_NOTIFICATION_CALLBACK
-	def notifyHandler(pData: Any, pCtx: Any):
-		if pData.contents.NotificationSource != wlanapi.WLAN_NOTIFICATION_SOURCE_ACM:
-			return
-		match pData.contents.NotificationCode:
-			case wlanapi.wlan_notification_acm_connection_complete:
-				notificationData = wlanapi.WLAN_CONNECTION_NOTIFICATION_DATA.from_address(
-					pData.contents.pData
-				)
-				if notificationData.wlanReasonCode != wlanapi.ERROR_SUCCESS:
-					return
-				queueHandler.queueFunction(
-					queueHandler.eventQueue,
-					message,
-					_("Connected to {}").format(_decodeSSID(notificationData.dot11Ssid)),
-					"connect.wav",
-				)
-			case wlanapi.wlan_notification_acm_disconnected:
-				notificationData = wlanapi.WLAN_CONNECTION_NOTIFICATION_DATA.from_address(
-					pData.contents.pData
-				)
-				queueHandler.queueFunction(
-					queueHandler.eventQueue,
-					message,
-					_("Disconnected from {}").format(_decodeSSID(notificationData.dot11Ssid)),
-					"disconnect.wav",
-				)
-			case wlanapi.wlan_notification_acm_interface_arrival:
-				queueHandler.queueFunction(
-					queueHandler.eventQueue, message, _("A wireless device has been enabled"), "connect.wav"
-				)
-			case wlanapi.wlan_notification_acm_interface_removal:
-				queueHandler.queueFunction(
-					queueHandler.eventQueue,
-					message,
-					_("A wireless device has been disabled"),
-					"disconnect.wav",
-				)
-			case _:
-				pass
-except NameError:
-	pass
-
-
-def customResize(array: Any, newSize: Any):
-	return (array._type_ * newSize).from_address(addressof(array))
-
-
-def _decodeSSID(ssid: Any) -> str:
-	ssidLength = min(ssid.SSIDLength, 32)
-	ssidBytes = string_at(addressof(ssid) + wlanapi.DOT11_SSID.SSID.offset, ssidLength)
-	return ssidBytes.decode("utf-8", errors="replace")
-
+# Memory units/anouncements (RAM/disks/GPU memory)
 
 # Styles of size calculation/string composition, do not change!
 # Traditional style, Y, K, M, G, B, ...
@@ -217,7 +140,6 @@ si = [
 	(1000.0**0.0, "B"),
 ]
 
-
 _SIZE_SYSTEMS: dict[str, list[tuple[float, Any]]] = {
 	"traditional": traditional,
 	"alternative": alternative,
@@ -226,13 +148,11 @@ _SIZE_SYSTEMS: dict[str, list[tuple[float, Any]]] = {
 	"si": si,
 }
 
-
 def _getMemorySizeSystem() -> list[tuple[float, Any]]:
 	return _SIZE_SYSTEMS.get(
 		config.conf["resourceMonitor"].get("memorySizeUnit", "alternative"),
 		alternative,
 	)
-
 
 def size(bytes: float, system: list[tuple[float, Any]] = traditional) -> str:
 	for factor, suffix in system:
@@ -247,7 +167,6 @@ def size(bytes: float, system: list[tuple[float, Any]] = traditional) -> str:
 			suffix = multiple
 	return f"{amount:.2F}{suffix}"
 
-
 def tryTrunk(n: float) -> int | float:
 	# This method basically removes decimal zeros, so 5.0 will just be 5.
 	# If the number ends in anything other than a 0,
@@ -256,6 +175,85 @@ def tryTrunk(n: float) -> int | float:
 		return int(n)
 	return n
 
+# Wi-fi
+
+# Play a message and/or a sound.
+# This is mostly used for wi-fi status.
+def message(text: str, fileName: str) -> None:
+	wifiNotification = config.conf["resourceMonitor"].get("wifiStatusNotification", "both")
+	if wifiNotification in ("message", "both"):
+		ui.message(text)
+	if wifiNotification in ("sound", "both"):
+		path = os.path.join(MODULE_DIR, fileName)
+		if os.path.exists(path):
+			winsound.PlaySound(path, winsound.SND_ASYNC)
+
+try:
+	SECURITY_TYPE = {
+		wlanapi.DOT11_AUTH_ALGO_80211_OPEN: _("No authentication (Open)"),
+		wlanapi.DOT11_AUTH_ALGO_80211_SHARED_KEY: "WEP",
+		wlanapi.DOT11_AUTH_ALGO_WPA: "WPA-Enterprise",
+		wlanapi.DOT11_AUTH_ALGO_WPA_PSK: "WPA-PSK",
+		wlanapi.DOT11_AUTH_ALGO_RSNA: "WPA2-Enterprise",
+		wlanapi.DOT11_AUTH_ALGO_RSNA_PSK: "WPA2-PSK",
+		wlanapi.DOT11_AUTH_ALGO_WPA3_ENT_192: "WPA3-Enterprise-192bit",
+		wlanapi.DOT11_AUTH_ALGO_WPA3_SAE: "WPA3-SAE",
+		wlanapi.DOT11_AUTH_ALGO_OWE: "OWE",
+		wlanapi.DOT11_AUTH_ALGO_WPA3_ENT: "WPA3-Enterprise",
+	}
+
+	@wlanapi.WLAN_NOTIFICATION_CALLBACK
+	def notifyHandler(pData: Any, pCtx: Any):
+		if pData.contents.NotificationSource != wlanapi.WLAN_NOTIFICATION_SOURCE_ACM:
+			return
+		match pData.contents.NotificationCode:
+			case wlanapi.wlan_notification_acm_connection_complete:
+				notificationData = wlanapi.WLAN_CONNECTION_NOTIFICATION_DATA.from_address(
+					pData.contents.pData
+				)
+				if notificationData.wlanReasonCode != wlanapi.ERROR_SUCCESS:
+					return
+				queueHandler.queueFunction(
+					queueHandler.eventQueue,
+					message,
+					_("Connected to {}").format(_decodeSSID(notificationData.dot11Ssid)),
+					"connect.wav",
+				)
+			case wlanapi.wlan_notification_acm_disconnected:
+				notificationData = wlanapi.WLAN_CONNECTION_NOTIFICATION_DATA.from_address(
+					pData.contents.pData
+				)
+				queueHandler.queueFunction(
+					queueHandler.eventQueue,
+					message,
+					_("Disconnected from {}").format(_decodeSSID(notificationData.dot11Ssid)),
+					"disconnect.wav",
+				)
+			case wlanapi.wlan_notification_acm_interface_arrival:
+				queueHandler.queueFunction(
+					queueHandler.eventQueue, message, _("A wireless device has been enabled"), "connect.wav"
+				)
+			case wlanapi.wlan_notification_acm_interface_removal:
+				queueHandler.queueFunction(
+					queueHandler.eventQueue,
+					message,
+					_("A wireless device has been disabled"),
+					"disconnect.wav",
+				)
+			case _:
+				pass
+except NameError:
+	pass
+
+def customResize(array: Any, newSize: Any):
+	return (array._type_ * newSize).from_address(addressof(array))
+
+def _decodeSSID(ssid: Any) -> str:
+	ssidLength = min(ssid.SSIDLength, 32)
+	ssidBytes = string_at(addressof(ssid) + wlanapi.DOT11_SSID.SSID.offset, ssidLength)
+	return ssidBytes.decode("utf-8", errors="replace")
+
+# GPU info (usage/memory)
 
 def formatGpuTemperature(celsiusText: str) -> str:
 	# GPU providers report temperature in degrees Celsius as text.
@@ -275,7 +273,6 @@ def formatGpuTemperature(celsiusText: str) -> str:
 		symbol = _("degrees Celsius")
 	return f"{tryTrunk(round(value, 1))} {symbol}"
 
-
 def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 	# GPU providers report memory used/total in MiB as text (nvidia-smi's "nounits" output).
 	try:
@@ -293,7 +290,6 @@ def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 		total=size(totalBytes, _getMemorySizeSystem()),
 		percent=tryTrunk(round(usedBytes / totalBytes * 100, 1)),
 	)
-
 
 def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
 	# Name each GPU after its vendor (for example "Intel GPU") so GPUs can be told apart.
@@ -314,8 +310,9 @@ def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
 			labels.append(_("{vendor} GPU {gpuNumber}").format(vendor=vendor, gpuNumber=seen[vendor]))
 	return labels
 
-_NETWORK_SAMPLE_INTERVAL_MS = 500
+# Network IO (traffic)/speed
 
+_NETWORK_SAMPLE_INTERVAL_MS = 500
 
 def getNetworkCounters() -> dict[str, Any]:
 	addresses = psutil.net_if_addrs()
@@ -337,7 +334,6 @@ def getNetworkCounters() -> dict[str, Any]:
 		raise RuntimeError("No counters for connected network interfaces")
 	return {name: counters[name] for name in interfaces}
 
-
 def formatNetworkRate(bytesPerSecond: float) -> str:
 	sizeSystem = _getMemorySizeSystem()
 	if bytesPerSecond < (1000 if sizeSystem is si else 1024):
@@ -346,7 +342,6 @@ def formatNetworkRate(bytesPerSecond: float) -> str:
 		return ngettext("{rate} byte per second", "{rate} bytes per second", amount).format(rate=amount)
 	# Translators: Network transfer rate in scaled byte units (example: 1.50 MB per second).
 	return _("{rate} per second").format(rate=size(bytesPerSecond, sizeSystem))
-
 
 def formatNetworkTraffic(
 	before: Mapping[str, Any],
@@ -382,6 +377,8 @@ def formatNetworkTraffic(
 		for interfaceName, recvRate, sentRate in activeInterfaces
 	)
 
+# OS (operating system)/Windows version/info
+
 @functools.lru_cache(maxsize=1)
 def getWinVer() -> str:
 	# Obtain current Windows version.
@@ -403,6 +400,8 @@ def getWinVer() -> str:
 		winVersion=winverName, cpuBit=arch, build=buildRevision
 	)
 	return info
+
+# Add-on settings
 
 class ResourceMonitorSettingsPanel(SettingsPanel):
 	# Translators: Category title for Resource Monitor settings in NVDA's settings dialog.
