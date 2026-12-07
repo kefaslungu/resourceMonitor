@@ -17,26 +17,6 @@ msgstr ""
 "X-Crowdin-File: resourceMonitor.pot\n"
 "X-Crowdin-File-ID: 214\n"
 
-#. Translators: dialog text informing users about deprecation of NVDA+Shift+number row commands.
-#: addon\installTasks.py:22
-msgid "The NVDA+Shift+number row commands used to obtain individual resource information such as NVDA+Shift+1 for CPU load are deprecated.\n\n"
-"Please use Resource Monitor layer commands (NVDA+Shift+E followed by a shortcut key) to obtain resource information as follows:\n\n"
-"Overall resource usage: Space, CPU load: C, disk usage: D, GPU overview: G, GPU memory: Shift+G,\n\n"
-"memory usage: M, OS (Windows) version and architecture: O, system uptime: U, wi-fi status: W.\n\n"
-"After obtaining resource usage via the layer commands, press Escape to exit the layer.\n\n"
-"Note: you can assign keyboard shortcuts for individual Resource Monitor layer commands from input gestures dialog."
-msgstr "Các lệnh NVDA+Shift+hàng số được sử dụng để lấy thông tin tài nguyên riêng lẻ, chẳng hạn như NVDA+Shift+1 để lấy thông tin tải CPU, đã lỗi thời.\n\n"
-"Vui lòng sử dụng các lớp  của lệnh theo dõi Tài nguyên (NVDA+Shift+E theo sau là phím tắt) để lấy thông tin tài nguyên như sau:\n\n"
-"tổng dung lượng lưu trữ: khoảng trắng, Tải CPU: C, Sử dụng ổ đĩa: D, Tổng quan GPU: G, Bộ nhớ GPU: Shift+G,\n\n"
-"Mức sử dụng bộ nhớ: M, Phiên bản và kiến ​​trúc hệ điều hành (Windows): O, Thời gian hoạt động của hệ thống: U, Trạng thái Wi-Fi: W.\n\n"
-"Sau khi lấy được thông tin về mức sử dụng tài nguyên thông qua các lớp lệnh , hãy nhấn phím Escape để thoát khỏi lớp.\n\n"
-"Lưu ý: Bạn có thể gán phím tắt cho từng lệnh riêng lẻ của trình theo dõi tài nguyên từ hộp thoại quản lí thao tác."
-
-#. Translators: dialog title for NVDA+Shift+number row commands deprecation/warning notice.
-#: addon\installTasks.py:30
-msgid "Resource Monitor commands warning"
-msgstr "Cảnh báo lệnh của theo dõi tài nguyên"
-
 #: addon\globalPlugins\resourceMonitor\__init__.py:70
 msgid "No authentication (Open)"
 msgstr "Không có xác thực (Mở)"

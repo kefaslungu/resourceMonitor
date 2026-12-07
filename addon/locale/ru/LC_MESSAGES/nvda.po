@@ -17,26 +17,6 @@ msgstr ""
 "X-Crowdin-File: resourceMonitor.pot\n"
 "X-Crowdin-File-ID: 214\n"
 
-#. Translators: dialog text informing users about deprecation of NVDA+Shift+number row commands.
-#: addon\installTasks.py:22
-msgid "The NVDA+Shift+number row commands used to obtain individual resource information such as NVDA+Shift+1 for CPU load are deprecated.\n\n"
-"Please use Resource Monitor layer commands (NVDA+Shift+E followed by a shortcut key) to obtain resource information as follows:\n\n"
-"Overall resource usage: Space, CPU load: C, disk usage: D, GPU overview: G, GPU memory: Shift+G,\n\n"
-"memory usage: M, OS (Windows) version and architecture: O, system uptime: U, wi-fi status: W.\n\n"
-"After obtaining resource usage via the layer commands, press Escape to exit the layer.\n\n"
-"Note: you can assign keyboard shortcuts for individual Resource Monitor layer commands from input gestures dialog."
-msgstr "Команды NVDA+Shift+цифра основного ряда, используемые для получения информации об отдельных ресурсах, например, NVDA+Shift+1 для загрузки ЦП, устарели.\n\n"
-"Для получения информации о ресурсах используйте команды уровня Монитора ресурсов (NVDA+Shift+E, затем сочетание клавиш):\n\n"
-"Общее потребление ресурсов: Пробел, Загрузка ЦП: C, использование дискового пространства: D, обзор графических процессоров: G, память графического процессора: Shift+G,\n\n"
-"Использование памяти: M, версия и архитектура ОС (Windows): O, Время безотказной работы системы: U, состояние Wi-Fi: W.\n\n"
-"После получения информации об использовании ресурсов с помощью команд уровня нажмите клавишу Escape для выхода из уровня.\n\n"
-"Примечание: вы можете назначить сочетания клавиш для отдельных команд уровня монитора ресурсов в диалоге жестов ввода."
-
-#. Translators: dialog title for NVDA+Shift+number row commands deprecation/warning notice.
-#: addon\installTasks.py:30
-msgid "Resource Monitor commands warning"
-msgstr "Предупреждение о командах монитора ресурсов"
-
 #: addon\globalPlugins\resourceMonitor\__init__.py:70
 msgid "No authentication (Open)"
 msgstr "Нет аутентификации (открытая)"

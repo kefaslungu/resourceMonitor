@@ -17,26 +17,6 @@ msgstr ""
 "X-Crowdin-File: resourceMonitor.pot\n"
 "X-Crowdin-File-ID: 214\n"
 
-#. Translators: dialog text informing users about deprecation of NVDA+Shift+number row commands.
-#: addon\installTasks.py:22
-msgid "The NVDA+Shift+number row commands used to obtain individual resource information such as NVDA+Shift+1 for CPU load are deprecated.\n\n"
-"Please use Resource Monitor layer commands (NVDA+Shift+E followed by a shortcut key) to obtain resource information as follows:\n\n"
-"Overall resource usage: Space, CPU load: C, disk usage: D, GPU overview: G, GPU memory: Shift+G,\n\n"
-"memory usage: M, OS (Windows) version and architecture: O, system uptime: U, wi-fi status: W.\n\n"
-"After obtaining resource usage via the layer commands, press Escape to exit the layer.\n\n"
-"Note: you can assign keyboard shortcuts for individual Resource Monitor layer commands from input gestures dialog."
-msgstr "NVDA+Shift+Numara Satırı komutları, CPU yükü için NVDA+Shift+1 gibi bireysel kaynak bilgilerini elde etmek için kullanılıyordu. Artık kullanımdan kaldırılmıştır.\n\n"
-"Kaynak bilgilerini elde etmek için lütfen Kaynak İzleme katman komutlarını (NVDA+Shift+E ardından bir kısayol tuşu) aşağıdaki gibi kullanın:\n\n"
-"Genel kaynak kullanımı: Aralık, CPU yükü: C, disk kullanımı: D, GPU genel görünümü: G, GPU belleği: Shift+G,\n\n"
-"Bellek kullanımı: M, İşletim sistemi (Windows) sürümü ve mimarisi: O, Sistem çalışma süresi: U, Wi-Fi durumu: W.\n\n"
-"Katman komutları aracılığıyla kaynak kullanımını elde ettikten sonra, katmandan çıkmak için Escape tuşuna basın.\n\n"
-"Not: Girdi hareketleri iletişim kutusundan, Kaynak İzleme katman komutları için klavye kısayolları atayabilirsiniz."
-
-#. Translators: dialog title for NVDA+Shift+number row commands deprecation/warning notice.
-#: addon\installTasks.py:30
-msgid "Resource Monitor commands warning"
-msgstr "Kaynak İzleme komutları uyarısı"
-
 #: addon\globalPlugins\resourceMonitor\__init__.py:70
 msgid "No authentication (Open)"
 msgstr "Kimlik doğrulama yok (Açık)"

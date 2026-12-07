@@ -17,26 +17,6 @@ msgstr ""
 "X-Crowdin-File: resourceMonitor.pot\n"
 "X-Crowdin-File-ID: 214\n"
 
-#. Translators: dialog text informing users about deprecation of NVDA+Shift+number row commands.
-#: addon\installTasks.py:22
-msgid "The NVDA+Shift+number row commands used to obtain individual resource information such as NVDA+Shift+1 for CPU load are deprecated.\n\n"
-"Please use Resource Monitor layer commands (NVDA+Shift+E followed by a shortcut key) to obtain resource information as follows:\n\n"
-"Overall resource usage: Space, CPU load: C, disk usage: D, GPU overview: G, GPU memory: Shift+G,\n\n"
-"memory usage: M, OS (Windows) version and architecture: O, system uptime: U, wi-fi status: W.\n\n"
-"After obtaining resource usage via the layer commands, press Escape to exit the layer.\n\n"
-"Note: you can assign keyboard shortcuts for individual Resource Monitor layer commands from input gestures dialog."
-msgstr "Команди NVDA+Shift+рядок цифр, що використовувався для отримання інформації про окремі ресурси (наприклад, NVDA+Shift+1 для середнього завантаження процесора), більше не підтримуються.\n\n"
-"Будь ласка, використовуйте командний шар Монітора ресурсів (NVDA+Shift+E, а потім комбінацію клавіш) для отримання інформації про ресурси наступним чином:\n\n"
-"Загальне використання ресурсів: Space, завантаженість процесора: C, використання дискового простору: D, огляд графічного процесора: G, пам’ять графічного процесора: Shift+G,\n\n"
-"використання пам’яті: M, версія та архітектура ОС (Windows): O, час роботи системи: U, стан Wi-Fi: W.\n\n"
-"Після отримання інформації про використання ресурсів за допомогою комбінацій командного шару натисніть клавішу Escape, щоб вийти з шару.\n\n"
-"Примітка: ви можете призначити комбінації клавіш для окремих команд шару Монітора ресурсів у діалозі жести вводу."
-
-#. Translators: dialog title for NVDA+Shift+number row commands deprecation/warning notice.
-#: addon\installTasks.py:30
-msgid "Resource Monitor commands warning"
-msgstr "Попередження щодо команд монітора ресурсів"
-
 #: addon\globalPlugins\resourceMonitor\__init__.py:70
 msgid "No authentication (Open)"
 msgstr "Без автентифікації (Відкрито)"
