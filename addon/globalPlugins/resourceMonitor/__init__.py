@@ -334,6 +334,35 @@ def _decodeSSID(ssid: Any) -> str:
 	ssidBytes = string_at(addressof(ssid) + wlanapi.DOT11_SSID.SSID.offset, ssidLength)
 	return ssidBytes.decode("utf-8", errors="replace")
 
+# System uptime
+
+def getUptime() -> str:
+	bootTimestamp = psutil.boot_time()
+	if bootTimestamp == 0.0:
+		raise TypeError
+	# tz (timezone) argument is not required for fromtimestamp method (use local time).
+	uptime = datetime.now() - datetime.fromtimestamp(bootTimestamp)
+	hours, remainingMinutes = divmod(uptime.seconds, 3600)
+	minutes, seconds = divmod(remainingMinutes, 60)
+	uptimeComponents = []
+	uptimeComponents.append(
+		# Translators: system uptime in days.
+		ngettext("{days:d} day", "{days:d} days", uptime.days).format(days=uptime.days)
+	)
+	uptimeComponents.append(
+		# Translators: system uptime in hours.
+		ngettext("{hours:d} hour", "{hours:d} hours", hours).format(hours=hours)
+	)
+	uptimeComponents.append(
+		# Translators: system uptime in minutes.
+		ngettext("{minutes:d} minute", "{minutes:d} minutes", minutes).format(minutes=minutes)
+	)
+	uptimeComponents.append(
+		# Translators: system uptime in seconds.
+		ngettext("{seconds:d} second", "{seconds:d} seconds", seconds).format(seconds=seconds)
+	)
+	return ", ".join(uptimeComponents)
+
 # OS (operating system)/Windows version/info
 
 @functools.lru_cache(maxsize=1)
@@ -974,33 +1003,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		else:
 			api.copyToClip(info, notify=True)
 
-	def getUptime(self) -> str:
-		bootTimestamp = psutil.boot_time()
-		if bootTimestamp == 0.0:
-			raise TypeError
-		# tz (timezone) argument is not required for fromtimestamp method (use local time).
-		uptime = datetime.now() - datetime.fromtimestamp(bootTimestamp)
-		hours, remainingMinutes = divmod(uptime.seconds, 3600)
-		minutes, seconds = divmod(remainingMinutes, 60)
-		uptimeComponents = []
-		uptimeComponents.append(
-			# Translators: system uptime in days.
-			ngettext("{days:d} day", "{days:d} days", uptime.days).format(days=uptime.days)
-		)
-		uptimeComponents.append(
-			# Translators: system uptime in hours.
-			ngettext("{hours:d} hour", "{hours:d} hours", hours).format(hours=hours)
-		)
-		uptimeComponents.append(
-			# Translators: system uptime in minutes.
-			ngettext("{minutes:d} minute", "{minutes:d} minutes", minutes).format(minutes=minutes)
-		)
-		uptimeComponents.append(
-			# Translators: system uptime in seconds.
-			ngettext("{seconds:d} second", "{seconds:d} seconds", seconds).format(seconds=seconds)
-		)
-		return ", ".join(uptimeComponents)
-
 	@scriptHandler.script(
 		# Translators: Input help mode message about obtaining the system's uptime
 		description=_(
@@ -1011,7 +1013,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	)
 	def script_announceUptime(self, gesture: inputCore.InputGesture):
 		try:
-			uptime = self.getUptime()
+			uptime = getUptime()
 			if scriptHandler.getLastScriptRepeatCount() == 0:
 				ui.message(uptime)
 			else:
