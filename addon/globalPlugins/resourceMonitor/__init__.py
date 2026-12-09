@@ -427,22 +427,32 @@ def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 	)
 
 def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
-	# Name each GPU after its vendor (for example "Intel GPU") so GPUs can be told apart.
-	# Fall back to a number when the vendor is unknown or has more than one GPU.
-	vendors = [getVendorName(item.vendorId) for item in telemetry]
-	seen: dict[str | None, int] = {}
-	labels = []
-	for index, vendor in enumerate(vendors, start=1):
-		seen[vendor] = seen.get(vendor, 0) + 1
-		if vendor is None:
-			# Translators: Names a GPU whose vendor is unknown (example: GPU 1).
-			labels.append(_("GPU {gpuNumber}").format(gpuNumber=index))
-		elif vendors.count(vendor) == 1:
+	# Name each GPU after its model (for example "AMD Radeon RX 6750 XT"), or its vendor
+	# (for example "Intel GPU") when the model is unknown, so GPUs can be told apart.
+	# Fall back to a number when neither is known, and number GPUs that share a name.
+	names: list[str | None] = []
+	for item in telemetry:
+		vendor = getVendorName(item.vendorId)
+		if item.name:
+			names.append(item.name)
+		elif vendor:
 			# Translators: Names a GPU by its vendor (example: Intel GPU).
-			labels.append(_("{vendor} GPU").format(vendor=vendor))
+			names.append(_("{vendor} GPU").format(vendor=vendor))
 		else:
-			# Translators: Names one of several GPUs from the same vendor (example: NVIDIA GPU 2).
-			labels.append(_("{vendor} GPU {gpuNumber}").format(vendor=vendor, gpuNumber=seen[vendor]))
+			names.append(None)
+	seen: dict[str, int] = {}
+	labels: list[str] = []
+	for index, name in enumerate(names, start=1):
+		if name is None:
+			# Translators: Names a GPU whose model and vendor are unknown (example: GPU 1).
+			labels.append(_("GPU {gpuNumber}").format(gpuNumber=index))
+		elif names.count(name) == 1:
+			labels.append(name)
+		else:
+			seen[name] = seen.get(name, 0) + 1
+			# Translators: Names one of several GPUs with the same name
+			# (example: NVIDIA GeForce RTX 4090 2, or Intel GPU 2).
+			labels.append(_("{gpuName} {gpuNumber}").format(gpuName=name, gpuNumber=seen[name]))
 	return labels
 
 def _reportGpuInfoInBackground(getInfo: Callable[[], str], failureMessage: str) -> None:

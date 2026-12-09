@@ -38,7 +38,7 @@ This add-on does not replace task manager and other system information programs 
 * Network traffic is reported in bytes per second and includes local network traffic. The command takes about half a second to report. Pressing another key cancels it.
 * VPN and virtual interfaces may report traffic that also passes through another interface.
 * NVDA will play a sound and report a message whenever connecting to or disconnecting from wireless networks. See the next section on how to change this behavior.
-* NVDA can report GPU information for all connected GPUs such as multiple GPU setups. GPU temperature is available for Nvidia GPU's.
+* NVDA can report GPU information for all connected GPUs such as multiple GPU setups. GPUs are announced by model name (for example, AMD Radeon RX 6750 XT) when Windows reports it. GPU temperature is available for Nvidia GPUs, and for other GPUs whose drivers report it to Windows (the same reading Task Manager shows, usually available for dedicated GPUs).
 * When announcing processor architecture information as part of Windows version reporting, "AMD64" refer to 64-bit (x64) Intel and AMD processors. This information does not refer to the name of the actual processor in use.
 * Installing the add-on on Windows 10/11 LTSC is not supported.
 
