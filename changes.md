@@ -11,7 +11,6 @@ This page lists the complete changelog for Resource Monitor add-on releases.
 * Added a new command (layer command, N and an unassigned command) to announce network traffic (bytes sent/received) for connected network interfaces (contributed by cary-rowen).
 * Expanded GPU usage and memory reporting support to include Intel, AMD, and Qualcomm GPUs (contributed by hexxbyte).
 * GPU temperature is now reported for non-Nvidia GPUs whose drivers report it to Windows (the same reading Task Manager shows).
-* GPU usage and memory announcements now name each GPU by its model (for example, AMD Radeon RX 6750 XT) when available.
 
 ## Version 26.11
 
