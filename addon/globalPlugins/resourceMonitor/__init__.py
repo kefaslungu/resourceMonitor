@@ -427,15 +427,12 @@ def formatGpuMemory(usedMibText: str, totalMibText: str) -> str | None:
 	)
 
 def getGpuLabels(telemetry: list[GpuTelemetry]) -> list[str]:
-	# Name each GPU after its model (for example "AMD Radeon RX 6750 XT"), or its vendor
-	# (for example "Intel GPU") when the model is unknown, so GPUs can be told apart.
-	# Fall back to a number when neither is known, and number GPUs that share a name.
+	# Report the GPU vendor (Intel/AMD/Nvidia/Qualcomm).
+	# Fall back to a number when neither vendor is unknown, and number GPUs that share a name.
 	names: list[str | None] = []
 	for item in telemetry:
 		vendor = getVendorName(item.vendorId)
-		if item.name:
-			names.append(item.name)
-		elif vendor:
+		if vendor:
 			# Translators: Names a GPU by its vendor (example: Intel GPU).
 			names.append(_("{vendor} GPU").format(vendor=vendor))
 		else:

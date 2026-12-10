@@ -165,7 +165,7 @@ class NvidiaGpuProvider(BaseGpuProvider):
 # Generic provider for any WDDM 2.0+ GPU (Intel, AMD, Qualcomm, integrated or discrete).
 # Utilization and memory in use come from Windows performance counters (PDH),
 # total memory and the model name come from DXGI, and temperature comes from the adapter
-# performance data D3DKMT exposes since WDDM 2.4 (the same reading Task Manager shows).
+# performance data D3DKMT exposes since WDDM 2.4/Windows 10 1803 (the same reading Task Manager shows).
 
 _PDH_FMT_DOUBLE = 0x00000200
 _PDH_MORE_DATA = 0x800007D2
