@@ -180,6 +180,7 @@ def queueBackgroundMessage(info: str, *, copy: bool) -> None:
 	isOnDemand = speech.getState().speechMode == speech.SpeechMode.onDemand
 	if isOnDemand:
 		speech.setSpeechMode(speech.SpeechMode.talk)
+	speech.cancelSpeech()
 	try:
 		if copy:
 			api.copyToClip(info, notify=True)
