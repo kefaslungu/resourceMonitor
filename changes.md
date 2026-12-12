@@ -9,7 +9,8 @@ This page lists the complete changelog for Resource Monitor add-on releases.
 * Added a layer commands mode to let NVDA announce resource information and then immediately deactivate the layer. Pressing the layer entry command repeatedly will lock the layer mode as in previous add-on releases.
 * Added layer entry setting to configure behavior of layer mode locking (default behavior is to lock the layer mode when layer entry command is pressed once).
 * Added a new command (layer command, N and an unassigned command) to announce network traffic (bytes sent/received) for connected network interfaces (contributed by cary-rowen).
-* Expanded GPU usage and memory reporting support to include Intel, AMD, and Qualcomm GPUs. Temperature reporting still requires Nvidia GPUs (contributed by hexxbyte).
+* Expanded GPU usage and memory reporting support to include Intel, AMD, and Qualcomm GPUs (contributed by hexxbyte).
+* GPU temperature is now reported for non-Nvidia GPUs whose drivers report it to Windows (the same reading Task Manager shows).
 
 ## Version 26.11
 

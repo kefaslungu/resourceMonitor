@@ -18,12 +18,14 @@ from dataclasses import dataclass
 @dataclass
 class GpuTelemetry:
 	utilization: str
-	# None when the provider cannot read temperature (for example, the generic WDDM provider).
+	# None when the temperature cannot be read (for example, a driver that does not report it).
 	temperature: str | None
 	memoryUsed: str
 	memoryTotal: str
 	# PCI vendor ID, used to avoid listing one GPU through two providers.
 	vendorId: int = 0
+	# The GPU's model (for example "AMD Radeon RX 6750 XT"), or empty if unknown.
+	name: str = ""
 
 
 # Prevents a conhost.exe console window from flashing on screen when running
@@ -126,7 +128,7 @@ class NvidiaGpuProvider(BaseGpuProvider):
 			result = subprocess.run(
 				[
 					self._nvidiaSmiPath,
-					"--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total",
+					"--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total,name",
 					"--format=csv,noheader,nounits",
 				],
 				capture_output=True,
@@ -153,6 +155,8 @@ class NvidiaGpuProvider(BaseGpuProvider):
 					memoryUsed=gpuData[2],
 					memoryTotal=gpuData[3],
 					vendorId=_NVIDIA_VENDOR_ID,
+					# The name is queried last, so rejoin it in case it contains a comma.
+					name=",".join(gpuData[4:]).strip(),
 				)
 			)
 		return items
@@ -160,13 +164,15 @@ class NvidiaGpuProvider(BaseGpuProvider):
 
 # Generic provider for any WDDM 2.0+ GPU (Intel, AMD, Qualcomm, integrated or discrete).
 # Utilization and memory in use come from Windows performance counters (PDH),
-# total memory comes from DXGI. Temperature is not available in a vendor-neutral way.
+# total memory and the model name come from DXGI, and temperature comes from the adapter
+# performance data D3DKMT exposes since WDDM 2.4/Windows 10 1803 (the same reading Task Manager shows).
 
 _PDH_FMT_DOUBLE = 0x00000200
 _PDH_MORE_DATA = 0x800007D2
 _PDH_CSTATUS_VALID_DATA = 0
 _PDH_CSTATUS_NEW_DATA = 1
 _DXGI_ADAPTER_FLAG_SOFTWARE = 2
+_KMTQAITYPE_ADAPTERPERFDATA = 62
 # Adapters with less dedicated memory than this (typically integrated GPUs) are reported
 # against shared system memory instead.
 _MIN_DEDICATED_BYTES = 512 * 1024 * 1024
@@ -201,12 +207,51 @@ class _DxgiAdapterDesc1(ctypes.Structure):
 	]
 
 
+class _D3dkmtOpenAdapterFromLuid(ctypes.Structure):
+	_fields_ = [
+		("LuidLow", wintypes.DWORD),
+		("LuidHigh", wintypes.LONG),
+		("hAdapter", wintypes.UINT),
+	]
+
+
+class _D3dkmtCloseAdapter(ctypes.Structure):
+	_fields_ = [("hAdapter", wintypes.UINT)]
+
+
+class _D3dkmtQueryAdapterInfo(ctypes.Structure):
+	_fields_ = [
+		("hAdapter", wintypes.UINT),
+		("Type", ctypes.c_int),
+		("pPrivateDriverData", ctypes.c_void_p),
+		("PrivateDriverDataSize", wintypes.UINT),
+	]
+
+
+class _D3dkmtAdapterPerfData(ctypes.Structure):
+	_fields_ = [
+		("PhysicalAdapterIndex", ctypes.c_uint32),
+		("MemoryFrequency", ctypes.c_uint64),
+		("MaxMemoryFrequency", ctypes.c_uint64),
+		("MaxMemoryFrequencyOC", ctypes.c_uint64),
+		("MemoryBandwidth", ctypes.c_uint64),
+		("PCIEBandwidth", ctypes.c_uint64),
+		("FanRPM", wintypes.ULONG),
+		# Tenths of a percent.
+		("Power", wintypes.ULONG),
+		# Tenths of a degree Celsius.
+		("Temperature", wintypes.ULONG),
+		("PowerStateOverride", ctypes.c_ubyte),
+	]
+
+
 @dataclass
 class _AdapterInfo:
 	luid: tuple[int, int]
 	vendorId: int
 	dedicatedBytes: int
 	sharedBytes: int
+	name: str = ""
 
 
 def _vtableCall(obj: ctypes.c_void_p, index: int, argTypes: tuple[type, ...], *args: object) -> int:
@@ -249,6 +294,7 @@ def _enumerateDxgiAdapters() -> list[_AdapterInfo]:
 						vendorId=desc.VendorId,
 						dedicatedBytes=desc.DedicatedVideoMemory,
 						sharedBytes=desc.SharedSystemMemory,
+						name=desc.Description.strip(),
 					)
 				)
 			finally:
@@ -256,6 +302,33 @@ def _enumerateDxgiAdapters() -> list[_AdapterInfo]:
 	finally:
 		_ = _vtableCall(factory, 2, ())
 	return adapters
+
+
+def _readTemperature(luid: tuple[int, int]) -> str | None:
+	"""Returns the adapter's temperature in degrees Celsius as text, or None if it is not reported."""
+	try:
+		gdi32 = ctypes.windll.gdi32
+		openAdapter = _D3dkmtOpenAdapterFromLuid(luid[1], ctypes.c_long(luid[0]).value, 0)
+		if gdi32.D3DKMTOpenAdapterFromLuid(ctypes.byref(openAdapter)) != 0:
+			return None
+	except (OSError, AttributeError):
+		return None
+	perfData = _D3dkmtAdapterPerfData()
+	query = _D3dkmtQueryAdapterInfo(
+		openAdapter.hAdapter,
+		_KMTQAITYPE_ADAPTERPERFDATA,
+		ctypes.addressof(perfData),
+		ctypes.sizeof(perfData),
+	)
+	try:
+		if gdi32.D3DKMTQueryAdapterInfo(ctypes.byref(query)) != 0:
+			return None
+	finally:
+		_ = gdi32.D3DKMTCloseAdapter(ctypes.byref(_D3dkmtCloseAdapter(openAdapter.hAdapter)))
+	# Drivers that do not report temperature (common for integrated GPUs) leave it at zero.
+	if not perfData.Temperature:
+		return None
+	return str(round(perfData.Temperature / 10.0, 1))
 
 
 class WddmGpuProvider(BaseGpuProvider):
@@ -388,10 +461,12 @@ class WddmGpuProvider(BaseGpuProvider):
 			items.append(
 				GpuTelemetry(
 					utilization=str(round(utilization)),
-					temperature=None,
+					# Temperature is only announced with utilization; the memory command skips reading it.
+					temperature=_readTemperature(adapter.luid) if includeUtilization else None,
 					memoryUsed=str(round(usedBytes / mib)),
 					memoryTotal=str(round(totalBytes / mib)),
 					vendorId=adapter.vendorId,
+					name=adapter.name,
 				)
 			)
 		return items
