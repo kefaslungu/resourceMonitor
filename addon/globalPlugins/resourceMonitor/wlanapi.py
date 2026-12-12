@@ -1,5 +1,5 @@
 # Original source: https://github.com/kvark128/WlanReporter
-# Fork copyright 2024 Joseph Lee and contributors, released under GPL
+# Fork copyright 2024-2027 Joseph Lee and contributors, released under GPL
 # IMPORTANT: the original source/wlanapi.py had geopolitical declarations deemed offensive
 # whereas this fork can be used anywhere.
 

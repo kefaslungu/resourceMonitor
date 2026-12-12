@@ -1,6 +1,6 @@
 # Resource Monitor for NVDA
 # Presents GPU information
-# Copyright 2026 Kevin Derome, Joseph Lee, released under GPL
+# Copyright 2026-2027 Kevin Derome, Joseph Lee, released under GPL
 
 from typing import override
 import os

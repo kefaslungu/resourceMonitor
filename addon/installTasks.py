@@ -1,5 +1,5 @@
 # resourceMonitor/installTasks.py
-# Copyright 2026 Joseph Lee, released under GPL.
+# Copyright 2026-2027 Joseph Lee, released under GPL.
 
 # Registers add-on config spec/settings blueprint.
 
