@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nvdaaddons\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-12-14 11:16+0000\n"
-"PO-Revision-Date: 2026-12-14 11:17\n"
+"POT-Creation-Date: 2026-12-14 14:07+0000\n"
+"PO-Revision-Date: 2026-12-14 14:09\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
 "Language: uk_UA\n"
@@ -428,11 +428,12 @@ msgstr "Зручний монітор ресурсів, який повідом�
 #. Brief changelog for this version
 #. Translators: what's new content for the add-on version to be shown in the add-on store
 #: buildVars.py:29
-msgid "* NVDA 2026.3.2 or later is required.\n"
+msgid "* NVDA 2026.3.3 or later is required.\n"
 "* Fully transitioned to Resource Monitor layer commands set. As a result, NVDA+Shift+number row commands are removed (individual resource info commands can be assigned from input gestures dialog).\n"
 "* Added a layer commands mode to let NVDA announce resource information and then immediately deactivate the layer. Pressing the layer entry command repeatedly will lock the layer mode as in previous add-on releases.\n"
 "* Added layer entry setting to configure behavior of layer mode locking (default behavior is to lock the layer mode when layer entry command is pressed once).\n"
 "* Added a new command (layer command, N and an unassigned command) to announce network traffic (bytes sent/received) for connected network interfaces (contributed by cary-rowen).\n"
+"* Renamed \"memory and disk size notation\" setting to \"data unit notation\" to cover network traffic unit reports (contributed by cary-rowen).\n"
 "* Expanded GPU usage and memory reporting support to include Intel, AMD, and Qualcomm GPUs. Temperature reporting still requires Nvidia GPUs (contributed by hexxbyte)."
 msgstr ""
 
