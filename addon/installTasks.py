@@ -5,6 +5,7 @@
 
 import config
 
+
 def onInstall() -> None:
 	# Register this add-on's settings with NVDA's configuration system.
 	# The global plugin main module version serves as a fallback in case custom sections data is gone.
