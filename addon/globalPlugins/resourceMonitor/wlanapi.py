@@ -3,9 +3,22 @@
 # IMPORTANT: the original source/wlanapi.py had geopolitical declarations deemed offensive
 # whereas this fork can be used anywhere.
 
+from ctypes import (
+	CFUNCTYPE,
+	POINTER,
+	Structure,
+	WinError,
+	c_char,
+	c_long,
+	c_uint,
+	c_ulong,
+	c_void_p,
+	c_wchar,
+	windll,
+)
+from ctypes.wintypes import BOOL, DWORD, HANDLE, PDWORD
+
 from comtypes import GUID
-from ctypes import windll, Structure, c_void_p, POINTER, c_long, c_ulong, WinError, c_uint, CFUNCTYPE, c_char, c_wchar
-from ctypes.wintypes import DWORD, PDWORD, HANDLE, BOOL
 
 wlanapi = windll.wlanapi
 
