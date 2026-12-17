@@ -2,17 +2,17 @@
 # Presents GPU information
 # Copyright 2026-2027 Kevin Derome, Joseph Lee, released under GPL
 
-from typing import override
+import ctypes
 import os
 import os.path
-import shutil
 import re
+import shutil
 import subprocess
 import threading
 import time
-import ctypes
 from ctypes import wintypes
 from dataclasses import dataclass
+from typing import override
 
 
 @dataclass
