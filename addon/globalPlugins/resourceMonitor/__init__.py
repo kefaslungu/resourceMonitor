@@ -5,7 +5,6 @@
 # This add-on uses Psutil, licensed under 3-Clause BSD License which is compatible with GPL.
 # psutil is included in NVDA 2024.2 and later.
 
-from collections.abc import Mapping
 import functools
 import ipaddress
 import os.path
@@ -13,35 +12,35 @@ import socket
 import threading
 import time
 import winsound
-from ctypes import addressof, byref, POINTER, string_at, wintypes
+from collections.abc import Callable, Mapping
+from ctypes import POINTER, addressof, byref, string_at, wintypes
 from datetime import datetime
 from typing import Any, ClassVar
-from collections.abc import Callable
+
+import addonHandler
 import api
 import braille
 import config
 import core
 import globalPluginHandler
+import inputCore
+import psutil
 import queueHandler
 import scriptHandler
 import speech
-import inputCore
 import tones
 import ui
 import winVersion
 import wx
 from gui import blockAction, guiHelper
 from gui.settingsDialogs import NVDASettingsDialog, SettingsPanel
-import psutil
 
 # Windows Server systems prior to Server 2025 do not include wlanapi.dll.
 try:
 	from . import wlanapi
-
 	wlanapiAvailable = True
 except (OSError, AttributeError):
 	wlanapiAvailable = False
-import addonHandler
 from .gpu import BaseGpuProvider, GpuTelemetry, collectGpuTelemetry, getGpuProviders, getVendorName
 
 addonHandler.initTranslation()
