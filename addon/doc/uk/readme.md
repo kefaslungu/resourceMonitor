@@ -38,6 +38,7 @@
 * Network traffic is reported in bytes per second and includes local network traffic. The command takes about half a second to report. Pressing another key cancels it.
 * VPN and virtual interfaces may report traffic that also passes through another interface.
 * NVDA відтворюватиме звук і повідомлятиме про підключення до бездротових мереж або відключення від них. Про те, як змінити цю поведінку, див. у наступному розділі.
+* In Windows 11, a location access permission dialog can be shown when invoking the wi-fi command for the first time on newer NVDA installations. Select "allow" to continue.
 * NVDA can report GPU information for all connected GPUs such as multiple GPU setups. GPU temperature is available for Nvidia GPU's.
 * Під час оголошення інформації про архітектуру процесора в рамках звітності про версію Windows термін «AMD64» стосується 64-розрядних (x64) процесорів Intel та AMD. Ця інформація не стосується назви фактично використовуваного процесора.
 * Встановлення додатка на Windows 10/11 LTSC не підтримується.

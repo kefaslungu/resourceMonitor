@@ -38,6 +38,7 @@
 * 网络流量会以字节每秒为单位读出，并包含本地网络流量。该命令大约需要半秒钟。按下其他按键将取消该命令。
 * VPN 和虚拟接口可能会读出也通过其他接口传输的流量。
 * NVDA会在连接或断开无线网络时发出声音并显示消息。有关如何更改此行为，请参阅下一节。
+* In Windows 11, a location access permission dialog can be shown when invoking the wi-fi command for the first time on newer NVDA installations. Select "allow" to continue.
 * NVDA 可读出所有已连接 GPU 的 GPU 信息，例如多 GPU 配置。英伟达 GPU 还可提供 GPU 温度。
 * 读出 Windows 版本时给出的处理器架构信息中的“AMD64”是指 64 位（x64）的 Intel 和 AMD 处理器。此信息并非指当前使用的实际处理器名称。
 * 不支持在 Windows 10/11 LTSC 上安装本插件。
