@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en">
-<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/8006fa7bb97c7f7bc421cc0bfe162b72f4e0edb9/readme.md">
+<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/3d35c35547bc1ce54cc849b0066bd7c5e08e7054/readme.md">
 <skeleton>
 # $(ID:4566d44d-44e5-4bf8-87b8-f29d4ecaaa03)
 
@@ -42,6 +42,7 @@ $(ID:6afdbb36-1fa8-4498-99e0-3af26ac88091)
 * $(ID:a5d1a47d-7048-4189-bc28-496b35bbaa1b)
 * $(ID:ca9483e7-9c4b-4476-a018-cbd60aa83464)
 * $(ID:11a1d3d4-a8d8-4fa9-9abc-546aaed0be41)
+* $(ID:713e5e62-7ca4-4f96-8898-b4c6ee067d9f)
 * $(ID:75d5dece-5e52-4073-b882-7ec8e9286af4)
 * $(ID:cb5afef8-535b-45b2-bc60-64b07663bed7)
 * $(ID:2526a96e-9263-4d2b-acf3-adf0ebf773e0)
@@ -316,9 +317,18 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 <source>NVDA will play a sound and report a message whenever connecting to or disconnecting from wireless networks. See the next section on how to change this behavior.</source>
 </segment>
 </unit>
-<unit id="75d5dece-5e52-4073-b882-7ec8e9286af4">
+<unit id="713e5e62-7ca4-4f96-8898-b4c6ee067d9f">
 <notes>
 <note appliesTo="source">line: 42</note>
+<note appliesTo="source">prefix: * </note>
+</notes>
+<segment>
+<source>In Windows 11, a location access permission dialog can be shown when invoking the wi-fi command for the first time on newer NVDA installations. Select "allow" to continue.</source>
+</segment>
+</unit>
+<unit id="75d5dece-5e52-4073-b882-7ec8e9286af4">
+<notes>
+<note appliesTo="source">line: 43</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -327,7 +337,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="cb5afef8-535b-45b2-bc60-64b07663bed7">
 <notes>
-<note appliesTo="source">line: 43</note>
+<note appliesTo="source">line: 44</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -336,7 +346,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="2526a96e-9263-4d2b-acf3-adf0ebf773e0">
 <notes>
-<note appliesTo="source">line: 44</note>
+<note appliesTo="source">line: 45</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -345,7 +355,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="dcf75d56-99c1-49fd-be04-98b32d24cc3d">
 <notes>
-<note appliesTo="source">line: 46</note>
+<note appliesTo="source">line: 47</note>
 <note appliesTo="source">prefix: ## </note>
 </notes>
 <segment>
@@ -354,7 +364,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="e9327550-14bc-4db7-a3f6-4a49af3979bd">
 <notes>
-<note appliesTo="source">line: 48</note>
+<note appliesTo="source">line: 49</note>
 </notes>
 <segment>
 <source>You can configure the following settings from NVDA settings screen under Resource Monitor category:</source>
@@ -362,7 +372,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="fec2dfbc-de29-49f1-a1bb-2fefb252622e">
 <notes>
-<note appliesTo="source">line: 50</note>
+<note appliesTo="source">line: 51</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -371,7 +381,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="fcb20d26-f3e4-4087-9f64-d60e46d28ed7">
 <notes>
-<note appliesTo="source">line: 51</note>
+<note appliesTo="source">line: 52</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -380,7 +390,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="095a4fbe-65eb-434e-874e-eb71c32c9394">
 <notes>
-<note appliesTo="source">line: 52</note>
+<note appliesTo="source">line: 53</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -389,7 +399,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="1103bf18-b401-47f8-a541-0bf4b3d42a97">
 <notes>
-<note appliesTo="source">line: 53</note>
+<note appliesTo="source">line: 54</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
@@ -398,7 +408,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="cede3681-25e1-4335-adad-b188883c418e">
 <notes>
-<note appliesTo="source">line: 55</note>
+<note appliesTo="source">line: 56</note>
 </notes>
 <segment>
 <source>For a list of changes made between each add-on releases, refer to [changelogs for add-on releases][1] document.</source>
@@ -406,7 +416,7 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 </unit>
 <unit id="32d59eb2-cc6d-4498-8a04-ed6e06dbe82e">
 <notes>
-<note appliesTo="source">line: 57</note>
+<note appliesTo="source">line: 58</note>
 </notes>
 <segment>
 <source>[1]: https://github.com/kefaslungu/resourceMonitor/blob/main/changes.md</source>
