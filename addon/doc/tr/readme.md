@@ -20,7 +20,7 @@ Aşağıdaki katman komutları, bireysel kaynak kullanım bilgilerini elde etmek
 * G (güvenli modda kullanılamaz): grafik işlem birimi (GPU) kullanımı ve sıcaklığı (varsa)
 * Shift+G (güvenli modda kullanılamaz): GPU bellek kullanımı
 * M: Bellek (hem fiziksel hem de sanal RAM için kullanılan ve toplam alan)
-* N: Ağ trafiği (her aktif ağ arayüzü için alma ve gönderme hızları)
+* N: network traffic (send and receive rates for each active network interface)
 * O: işletim sistemi (Windows sürümü, CPU mimarisi ve tam derleme numarası (build.revision))
 * U: sistem çalışma süresi
 * W: Wi-Fi (ağ adı (SSID), sinyal gücü, güvenlik modu veya mevcut değilse SSID yok)
@@ -38,7 +38,7 @@ Bu eklenti görev yöneticisi ya da sistem bilgisiyle ilgili başka uygulamalar�
 * Ağ trafiği saniyede bayt cinsinden bildirilir ve yerel ağ trafiğini de içerir. Komutun bildirilmesi yaklaşık yarım saniye sürer. Başka bir tuşa basmak işlemi iptal eder.
 * VPN ve sanal arayüzler, başka bir arayüzden de geçen trafiği bildirebilir.
 * NVDA, kablosuz ağlara bağlanırken veya bağlantıyı keserken bir ses çıkaracak ve bir mesaj bildirecektir. Bu davranışı nasıl değiştireceğinizi bir sonraki bölümde görebilirsiniz.
-* In Windows 11, a location access permission dialog can be shown when invoking the wi-fi command for the first time on newer NVDA installations. Select "allow" to continue.
+* Windows 11'de, daha yeni NVDA kurulumlarında Wi-Fi komutu ilk kez çalıştırıldığında bir konum erişim izni iletişim kutusu görüntülenebilir. Devam etmek için "İzin ver" seçeneğini belirleyin.
 * NVDA, çoklu GPU kurulumları gibi bağlı tüm GPU'lar için GPU bilgilerini bildirebilir. Nvidia GPU'lar için GPU sıcaklığı bilgisi mevcuttur.
 * Windows sürüm raporlamasında işlemci mimarisi bilgisi açıklanırken, "AMD64" 64-bit (x64) Intel ve AMD işlemcilerini ifade eder. Bu bilgi, kullanılan gerçek işlemcinin adını ifade etmez.
 * Eklentinin Windows 10/11 LTSC'ye yüklenmesi desteklenmemektedir.

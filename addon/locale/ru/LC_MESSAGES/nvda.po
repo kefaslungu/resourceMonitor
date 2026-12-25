@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nvdaaddons\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-12-21 04:47+0000\n"
-"PO-Revision-Date: 2026-12-21 04:48\n"
+"POT-Creation-Date: 2026-12-25 22:37+0000\n"
+"PO-Revision-Date: 2026-12-25 22:40\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
 "Language: ru_RU\n"
@@ -38,7 +38,7 @@ msgstr "{rate} в секунду"
 msgid "No network traffic."
 msgstr "Сетевой трафик отсутствует."
 
-#. Translators: Shows receive and send rates for an active network interface
+#. Translators: Shows send and receive (the latter first) rates for an active network interface
 #. (example: WLAN: receive 1.50 MB per second, send 128.00 KB per second.).
 #: addon\globalPlugins\resourceMonitor\__init__.py:251
 #, python-brace-format
@@ -323,8 +323,8 @@ msgid "Unable to get network traffic information."
 msgstr "Не удалось получить информацию о сетевом трафике."
 
 #: addon\globalPlugins\resourceMonitor\__init__.py:895
-msgid "Presents receive and send rates for active network interfaces. If pressed twice, copies the information to the clipboard."
-msgstr "Предоставляет скорости приема и передачи для активных сетевых интерфейсов. При двойном нажатии копирует информацию в буфер обмена."
+msgid "Presents send and receive rates for active network interfaces. If pressed twice, copies the information to the clipboard."
+msgstr ""
 
 #. Translators: Reported when no network interface is connected, excluding local loopback interfaces.
 #: addon\globalPlugins\resourceMonitor\__init__.py:928

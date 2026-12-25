@@ -20,7 +20,7 @@
 * G（安全模式下不可用）：图形处理器（GPU）的使用情况和温度（如有）
 * Shift+G（在安全模式下不可用）：GPU 显存使用情况
 * M：内存（物理内存和虚拟内存的使用情况）
-* N：网络流量（每个活动网络接口的接收和发送速率）
+* N: network traffic (send and receive rates for each active network interface)
 * O：操作系统信息（Windows 版本、CPU 体系结构以及精确的内部版本号（build.revision））
 * U：系统运行时间
 * W：无线网络信息（网络名称（SSID）、信号强度、安全类型，如果没有可用网络则提示无 SSID）
@@ -38,7 +38,7 @@
 * 网络流量会以字节每秒为单位读出，并包含本地网络流量。该命令大约需要半秒钟。按下其他按键将取消该命令。
 * VPN 和虚拟接口可能会读出也通过其他接口传输的流量。
 * NVDA会在连接或断开无线网络时发出声音并显示消息。有关如何更改此行为，请参阅下一节。
-* In Windows 11, a location access permission dialog can be shown when invoking the wi-fi command for the first time on newer NVDA installations. Select "allow" to continue.
+* 首次在新安装 NVDA 的 Windows 11 设备上调用无线网络相关命令时，可能会显示位置访问权限对话框。选择“允许”继续。
 * NVDA 可读出所有已连接 GPU 的 GPU 信息，例如多 GPU 配置。英伟达 GPU 还可提供 GPU 温度。
 * 读出 Windows 版本时给出的处理器架构信息中的“AMD64”是指 64 位（x64）的 Intel 和 AMD 处理器。此信息并非指当前使用的实际处理器名称。
 * 不支持在 Windows 10/11 LTSC 上安装本插件。

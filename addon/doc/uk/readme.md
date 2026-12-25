@@ -20,7 +20,7 @@
 * G (unavailable in secure mode): graphics processing unit (GPU) usage and temperature (if available)
 * Shift+G (недоступно в безпечному режимі): використання пам'яті графічного процесора
 * M: пам'ять (використаний та загальний простір як для фізичної, так і для віртуальної оперативної пам'яті)
-* N: network traffic (receive and send rates for each active network interface)
+* N: network traffic (send and receive rates for each active network interface)
 * O: операційна система (версія Windows, архітектура процесора та точний номер збірки (build.revision))
 * U: час безперебійної роботи системи
 * W: wi-fi (назва мережі (SSID), сила сигналу, режим безпеки або відсутність SSID, якщо його немає)
