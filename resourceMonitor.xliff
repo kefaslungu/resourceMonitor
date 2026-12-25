@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en">
-<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/3d35c35547bc1ce54cc849b0066bd7c5e08e7054/readme.md">
+<file id="readme.md" original="https://raw.githubusercontent.com/kefaslungu/resourceMonitor/f7b78ad20e9257109687ae41bd75e557f505e737/readme.md">
 <skeleton>
 # $(ID:4566d44d-44e5-4bf8-87b8-f29d4ecaaa03)
 
@@ -24,7 +24,7 @@ $(ID:6dce0d2e-0d7f-4831-94d3-e1ca82992dd0)
 * $(ID:34483f5a-c862-48c1-8b63-45071bb00166)
 * $(ID:6e5f3724-bb06-45d7-81d4-895793cc1923)
 * $(ID:65ee58db-5459-4cb4-a4e6-6fb495d6e4eb)
-* $(ID:45c83940-c547-48f1-948b-84dbcc3ffd74)
+* $(ID:ec11cf5f-6236-4a30-a8f2-347a655b0ec5)
 * $(ID:3398c766-51e9-4613-9d15-74015e1a0bf7)
 * $(ID:efa513cd-d061-4b49-a66c-97ec5140a91d)
 * $(ID:956ebd51-65d0-4420-bfe0-e480e0d3b8ec)
@@ -193,13 +193,13 @@ $(ID:32d59eb2-cc6d-4498-8a04-ed6e06dbe82e)
 <source>M: memory (used and total space for both physical and virtual RAM)</source>
 </segment>
 </unit>
-<unit id="45c83940-c547-48f1-948b-84dbcc3ffd74">
+<unit id="ec11cf5f-6236-4a30-a8f2-347a655b0ec5">
 <notes>
 <note appliesTo="source">line: 24</note>
 <note appliesTo="source">prefix: * </note>
 </notes>
 <segment>
-<source>N: network traffic (receive and send rates for each active network interface)</source>
+<source>N: network traffic (send and receive rates for each active network interface)</source>
 </segment>
 </unit>
 <unit id="3398c766-51e9-4613-9d15-74015e1a0bf7">
