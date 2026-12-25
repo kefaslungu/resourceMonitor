@@ -20,7 +20,7 @@ The following layer commands are available to obtain individual resource usage i
 * G (unavailable in secure mode): graphics processing unit (GPU) usage and temperature (if available)
 * Shift+G(unavailable in secure mode): GPU memory usage
 * M: memory (used and total space for both physical and virtual RAM)
-* N: network traffic (receive and send rates for each active network interface)
+* N: network traffic (send and receive rates for each active network interface)
 * O: operating system (Windows version, CPU architecture, and exact build number (build.revision))
 * U: system uptime
 * W: wi-fi (network name (SSID), signal strength, security mode, or no SSID if there is none available)

@@ -246,7 +246,7 @@ def formatNetworkTraffic(
 		return _("No network traffic.")
 	activeInterfaces.sort(key=lambda item: (-(item[1] + item[2]), item[0].casefold()))
 	return " ".join(
-		# Translators: Shows receive and send rates for an active network interface
+		# Translators: Shows send and receive (the latter first) rates for an active network interface
 		# (example: WLAN: receive 1.50 MB per second, send 128.00 KB per second.).
 		_("{interface}: receive {receiveRate}, send {sendRate}.").format(
 			interface=interfaceName,
@@ -892,7 +892,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@scriptHandler.script(
 		# Translators: Input help mode message about network traffic rate command in Resource Monitor.
 		description=_(
-			"Presents receive and send rates for active network interfaces. "
+			"Presents send and receive rates for active network interfaces. "
 			"If pressed twice, copies the information to the clipboard."
 		),
 		speakOnDemand=True,
