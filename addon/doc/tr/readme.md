@@ -20,7 +20,7 @@ Aşağıdaki katman komutları, bireysel kaynak kullanım bilgilerini elde etmek
 * G (güvenli modda kullanılamaz): grafik işlem birimi (GPU) kullanımı ve sıcaklığı (varsa)
 * Shift+G (güvenli modda kullanılamaz): GPU bellek kullanımı
 * M: Bellek (hem fiziksel hem de sanal RAM için kullanılan ve toplam alan)
-* N: network traffic (send and receive rates for each active network interface)
+* N: Ağ trafiği (her aktif ağ arayüzü için gönderme ve alma hızları)
 * O: işletim sistemi (Windows sürümü, CPU mimarisi ve tam derleme numarası (build.revision))
 * U: sistem çalışma süresi
 * W: Wi-Fi (ağ adı (SSID), sinyal gücü, güvenlik modu veya mevcut değilse SSID yok)

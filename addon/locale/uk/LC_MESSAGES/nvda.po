@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nvdaaddons\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-12-21 04:47+0000\n"
-"PO-Revision-Date: 2026-12-21 04:48\n"
+"POT-Creation-Date: 2026-12-25 22:37+0000\n"
+"PO-Revision-Date: 2026-12-28 00:06\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
 "Language: uk_UA\n"
@@ -38,7 +38,7 @@ msgstr "{rate} за секунду"
 msgid "No network traffic."
 msgstr "Немає мережевого трафіку."
 
-#. Translators: Shows receive and send rates for an active network interface
+#. Translators: Shows send and receive (the latter first) rates for an active network interface
 #. (example: WLAN: receive 1.50 MB per second, send 128.00 KB per second.).
 #: addon\globalPlugins\resourceMonitor\__init__.py:251
 #, python-brace-format
@@ -323,8 +323,8 @@ msgid "Unable to get network traffic information."
 msgstr "Не вдається отримати інформацію про мережевий трафік."
 
 #: addon\globalPlugins\resourceMonitor\__init__.py:895
-msgid "Presents receive and send rates for active network interfaces. If pressed twice, copies the information to the clipboard."
-msgstr "Показує швидкість отримання та надсилання даних для активних мережевих інтерфейсів. Подвійне натискання копіює інформацію в буфер обміну."
+msgid "Presents send and receive rates for active network interfaces. If pressed twice, copies the information to the clipboard."
+msgstr "Показує швидкість надсилання та отримання даних для активних мережевих інтерфейсів. Якщо натиснути двічі, інформація копіюється в буфер обміну."
 
 #. Translators: Reported when no network interface is connected, excluding local loopback interfaces.
 #: addon\globalPlugins\resourceMonitor\__init__.py:928
