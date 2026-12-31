@@ -18,7 +18,7 @@ from typing import override
 @dataclass
 class GpuTelemetry:
 	utilization: str
-	# None when the provider cannot read temperature (for example, the generic WDDM provider).
+	# None when temperature cannot be read (for example, the GPU driver does not report it).
 	temperature: str | None
 	memoryUsed: str
 	memoryTotal: str
@@ -160,13 +160,15 @@ class NvidiaGpuProvider(BaseGpuProvider):
 
 # Generic provider for any WDDM 2.0+ GPU (Intel, AMD, Qualcomm, integrated or discrete).
 # Utilization and memory in use come from Windows performance counters (PDH),
-# total memory comes from DXGI. Temperature is not available in a vendor-neutral way.
+# total memory comes from DXGI. Temperature comes from the graphics kernel (D3DKMT), the same
+# source Task Manager uses. It needs WDDM 2.4 (Windows 10 version 1803) and a driver that reports it.
 
 _PDH_FMT_DOUBLE = 0x00000200
 _PDH_MORE_DATA = 0x800007D2
 _PDH_CSTATUS_VALID_DATA = 0
 _PDH_CSTATUS_NEW_DATA = 1
 _DXGI_ADAPTER_FLAG_SOFTWARE = 2
+_KMTQAITYPE_ADAPTERPERFDATA = 62
 # Adapters with less dedicated memory than this (typically integrated GPUs) are reported
 # against shared system memory instead.
 _MIN_DEDICATED_BYTES = 512 * 1024 * 1024
@@ -198,6 +200,43 @@ class _DxgiAdapterDesc1(ctypes.Structure):
 		("LuidLow", wintypes.DWORD),
 		("LuidHigh", wintypes.LONG),
 		("Flags", wintypes.UINT),
+	]
+
+
+class _D3dkmtOpenAdapterFromLuid(ctypes.Structure):
+	_fields_ = [
+		("LuidLow", wintypes.DWORD),
+		("LuidHigh", wintypes.LONG),
+		("hAdapter", wintypes.UINT),
+	]
+
+
+class _D3dkmtCloseAdapter(ctypes.Structure):
+	_fields_ = [("hAdapter", wintypes.UINT)]
+
+
+class _D3dkmtQueryAdapterInfo(ctypes.Structure):
+	_fields_ = [
+		("hAdapter", wintypes.UINT),
+		("Type", ctypes.c_int),
+		("pPrivateDriverData", ctypes.c_void_p),
+		("PrivateDriverDataSize", wintypes.UINT),
+	]
+
+
+class _D3dkmtAdapterPerfData(ctypes.Structure):
+	_fields_ = [
+		("PhysicalAdapterIndex", ctypes.c_uint32),
+		("MemoryFrequency", ctypes.c_uint64),
+		("MaxMemoryFrequency", ctypes.c_uint64),
+		("MaxMemoryFrequencyOC", ctypes.c_uint64),
+		("MemoryBandwidth", ctypes.c_uint64),
+		("PCIEBandwidth", ctypes.c_uint64),
+		("FanRPM", wintypes.ULONG),
+		("Power", wintypes.ULONG),
+		# In tenths of a degree Celsius.
+		("Temperature", wintypes.ULONG),
+		("PowerStateOverride", ctypes.c_ubyte),
 	]
 
 
@@ -256,6 +295,34 @@ def _enumerateDxgiAdapters() -> list[_AdapterInfo]:
 	finally:
 		_ = _vtableCall(factory, 2, ())
 	return adapters
+
+
+def _readAdapterTemperature(luid: tuple[int, int]) -> str | None:
+	"""Returns the adapter's temperature in degrees Celsius, or None if it is not reported."""
+	try:
+		gdi32 = ctypes.WinDLL("gdi32")
+		adapter = _D3dkmtOpenAdapterFromLuid(LuidLow=luid[1], LuidHigh=ctypes.c_long(luid[0]).value)
+		if gdi32.D3DKMTOpenAdapterFromLuid(ctypes.byref(adapter)) != 0:
+			return None
+		try:
+			perfData = _D3dkmtAdapterPerfData()
+			query = _D3dkmtQueryAdapterInfo(
+				hAdapter=adapter.hAdapter,
+				Type=_KMTQAITYPE_ADAPTERPERFDATA,
+				pPrivateDriverData=ctypes.addressof(perfData),
+				PrivateDriverDataSize=ctypes.sizeof(perfData),
+			)
+			if gdi32.D3DKMTQueryAdapterInfo(ctypes.byref(query)) != 0:
+				return None
+		finally:
+			_ = gdi32.D3DKMTCloseAdapter(ctypes.byref(_D3dkmtCloseAdapter(adapter.hAdapter)))
+	except (OSError, AttributeError):
+		return None
+	# Drivers that do not report temperature leave it at zero.
+	if perfData.Temperature == 0:
+		return None
+	# Whole degrees, to match nvidia-smi.
+	return str(round(perfData.Temperature / 10))
 
 
 class WddmGpuProvider(BaseGpuProvider):
@@ -388,7 +455,8 @@ class WddmGpuProvider(BaseGpuProvider):
 			items.append(
 				GpuTelemetry(
 					utilization=str(round(utilization)),
-					temperature=None,
+					# Temperature is announced together with utilization, never with memory.
+					temperature=_readAdapterTemperature(adapter.luid) if includeUtilization else None,
 					memoryUsed=str(round(usedBytes / mib)),
 					memoryTotal=str(round(totalBytes / mib)),
 					vendorId=adapter.vendorId,
@@ -411,7 +479,7 @@ def collectGpuTelemetry(
 
 	Returns None if no provider is available, an empty list if providers are available
 	but none returned data, otherwise all GPUs found. A vendor already reported by an earlier
-	provider is skipped by later ones, so NVIDIA GPUs come from nvidia-smi (with temperature)
+	provider is skipped by later ones, so NVIDIA GPUs come from nvidia-smi
 	and the others from the generic provider.
 	"""
 	with _collectLock:
@@ -432,5 +500,5 @@ def collectGpuTelemetry(
 
 def getGpuProviders() -> list[BaseGpuProvider]:
 	# Order matters: a vendor already reported by an earlier provider is skipped in later ones.
-	# NVIDIA first (it also reports temperature), then the generic provider for everything else.
+	# NVIDIA first, then the generic provider for everything else.
 	return [NvidiaGpuProvider(), WddmGpuProvider()]
